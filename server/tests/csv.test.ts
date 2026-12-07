@@ -1,12 +1,23 @@
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { csvCell, guardFormula, parseCsv, toCsv } from '../src/lib/csv.js'
-import { API, app, categoryId, makeAccount, makeTx, newUser, prisma, resetDb, type Agent } from './helpers.js'
+import {
+  API,
+  app,
+  categoryId,
+  makeAccount,
+  makeTx,
+  newUser,
+  prisma,
+  resetDb,
+  type Agent,
+} from './helpers.js'
 
 describe('csv helpers', () => {
   it('guards formula starters and quotes special cells', () => {
     expect(guardFormula('=SUM(A1)')).toBe("'=SUM(A1)")
-    for (const start of ['+1', '-1', '@x', '\tx', '\rx']) expect(guardFormula(start)).toBe(`'${start}`)
+    for (const start of ['+1', '-1', '@x', '\tx', '\rx'])
+      expect(guardFormula(start)).toBe(`'${start}`)
     expect(guardFormula('normal')).toBe('normal')
     expect(csvCell('a,b')).toBe('"a,b"')
     expect(csvCell('say "hi"')).toBe('"say ""hi"""')
@@ -22,7 +33,17 @@ describe('csv helpers', () => {
       ['1', 'x,y', 'say "hi"'],
       ['multi\nline', '', 'end'],
     ])
-    expect(parseCsv(toCsv([['a,b', '"q"'], ['c', 'd']]))).toEqual([['a,b', '"q"'], ['c', 'd']])
+    expect(
+      parseCsv(
+        toCsv([
+          ['a,b', '"q"'],
+          ['c', 'd'],
+        ]),
+      ),
+    ).toEqual([
+      ['a,b', '"q"'],
+      ['c', 'd'],
+    ])
     expect(() => parseCsv('a,"open')).toThrow()
   })
 })
@@ -38,22 +59,38 @@ beforeAll(async () => {
 afterAll(() => prisma.$disconnect())
 
 const HEADER = 'date,title,amount,type,account,category,description'
-const importCsv = (body: string) => u.post(`${API}/transactions/import`).set('Content-Type', 'text/csv').send(body)
+const importCsv = (body: string) =>
+  u.post(`${API}/transactions/import`).set('Content-Type', 'text/csv').send(body)
 
 describe('CSV export', () => {
   it('downloads CSV with the right headers, header row and filters', async () => {
     const food = await categoryId(u, 'Food & groceries')
-    await makeTx(u, acc.id, '12.50', 'EXPENSE', { title: 'Lunch, with "quotes"', categoryId: food, transactionDate: '2026-03-01', description: 'line1\nline2' })
+    await makeTx(u, acc.id, '12.50', 'EXPENSE', {
+      title: 'Lunch, with "quotes"',
+      categoryId: food,
+      transactionDate: '2026-03-01',
+      description: 'line1\nline2',
+    })
     await makeTx(u, acc.id, '99.00', 'INCOME', { title: 'Other', transactionDate: '2026-04-01' })
 
     const res = await u.get(`${API}/transactions/export?type=EXPENSE`)
     expect(res.status).toBe(200)
     expect(res.headers['content-type']).toMatch(/^text\/csv/)
-    expect(res.headers['content-disposition']).toMatch(/^attachment; filename="finnote-transactions-\d{4}-\d{2}-\d{2}\.csv"$/)
+    expect(res.headers['content-disposition']).toMatch(
+      /^attachment; filename="finnote-transactions-\d{4}-\d{2}-\d{2}\.csv"$/,
+    )
     const rows = parseCsv(res.text)
     expect(rows[0]!.join(',')).toBe(HEADER)
     expect(rows).toHaveLength(2) // header + the one expense
-    expect(rows[1]).toEqual(['2026-03-01', 'Lunch, with "quotes"', '12.50', 'EXPENSE', 'Cash', 'Food & groceries', 'line1\nline2'])
+    expect(rows[1]).toEqual([
+      '2026-03-01',
+      'Lunch, with "quotes"',
+      '12.50',
+      'EXPENSE',
+      'Cash',
+      'Food & groceries',
+      'line1\nline2',
+    ])
   })
 
   it('guards against CSV formula injection', async () => {
@@ -85,7 +122,7 @@ describe('CSV import', () => {
       HEADER,
       '2026-05-01,Salary May,1000.00,INCOME,Import acc,Salary,',
       '2026-05-02,Coffee,3.50,EXPENSE,Import acc,Food & groceries,"with, comma"',
-      '2026-05-02,Coffee,3.50,EXPENSE,Import acc,,repeated in file', // duplicate of previous (same key)
+      '2026-05-02,Coffee,3.50,EXPENSE,Import acc,,second coffee', // repeated in the same file: a real second purchase, kept
       '2026-05-03,Zero,0,EXPENSE,Import acc,,', // amount
       '2026-05-04,Bad date,5.00,EXPENSE,Import acc,,', // fine
       '2026-13-45,Bad date,5.00,EXPENSE,Import acc,,', // date
@@ -97,19 +134,29 @@ describe('CSV import', () => {
     ].join('\n')
     const res = await importCsv(csv)
     expect(res.status).toBe(200)
-    expect(res.body.imported).toBe(3)
-    expect(res.body.duplicates).toBe(1)
+    expect(res.body.imported).toBe(4)
+    expect(res.body.duplicates).toBe(0) // duplicates = rows already in the database only
     expect(res.body.rejected.map((r: { row: number }) => r.row)).toEqual([5, 7, 8, 9, 10, 11, 12])
     expect(res.body.rejected[0].reason).toMatch(/Amount/)
 
-    // balance: +1000 - 3.50 - 5.00
-    expect((await u.get(`${API}/accounts/${account.id}`)).body.balance).toBe('991.50')
+    // balance: +1000 - 3.50 - 3.50 (both coffees) - 5.00
+    expect((await u.get(`${API}/accounts/${account.id}`)).body.balance).toBe('988.00')
     const saved = await u.get(`${API}/transactions?search=Coffee&accountId=${account.id}`)
-    expect(saved.body.data[0]).toMatchObject({ description: 'with, comma', category: { name: 'Food & groceries' } })
+    expect(saved.body.data).toHaveLength(2)
+    expect(saved.body.data).toContainEqual(
+      expect.objectContaining({
+        description: 'with, comma',
+        category: expect.objectContaining({ name: 'Food & groceries' }),
+      }),
+    )
   })
 
   it('skips rows that already exist in the database (importing the same file twice)', async () => {
-    const csv = [HEADER, '2026-06-01,Once,10.00,EXPENSE,Cash,,', '2026-06-02,Twice,20.00,INCOME,Cash,,'].join('\r\n')
+    const csv = [
+      HEADER,
+      '2026-06-01,Once,10.00,EXPENSE,Cash,,',
+      '2026-06-02,Twice,20.00,INCOME,Cash,,',
+    ].join('\r\n')
     const first = await importCsv(csv)
     expect(first.body).toMatchObject({ imported: 2, duplicates: 0, rejected: [] })
     const second = await importCsv(csv)
@@ -132,7 +179,9 @@ describe('CSV import', () => {
     const tooMany = await importCsv([HEADER, ...rows].join('\n'))
     expect(tooMany.status).toBe(400)
     expect(tooMany.body.error.message).toMatch(/1000/)
-    expect((await importCsv(`${HEADER}\n2026-01-01,"unclosed,1.00,EXPENSE,Cash,,`)).status).toBe(400)
+    expect((await importCsv(`${HEADER}\n2026-01-01,"unclosed,1.00,EXPENSE,Cash,,`)).status).toBe(
+      400,
+    )
   })
 
   it('accepts exactly 1000 rows', async () => {

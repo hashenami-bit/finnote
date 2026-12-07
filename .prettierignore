@@ -3,3 +3,4 @@ node_modules
 server/src/generated
 server/prisma/migrations
 package-lock.json
+*.nosync

@@ -23,6 +23,10 @@ export default function Transfers() {
   const accounts = useAccounts()
   const [page, setPage] = useState(1)
   const list = useTransfers({ page, pageSize: 10 })
+
+  // If the last row of the last page was deleted, step back to the new last page
+  const totalPages = list.data?.totalPages
+  if (totalPages !== undefined && page > Math.max(1, totalPages)) setPage(Math.max(1, totalPages))
   const create = useCreateTransfer()
   const remove = useDeleteTransfer()
   const [formError, setFormError] = useState<string | null>(null)

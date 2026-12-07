@@ -2,6 +2,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import type { IncomeExpenseSeries } from '@finnote/shared'
 import { Table, Td, Th } from '@/components/ui'
 import { formatCompact, formatDate, formatMonthShort, formatMoney } from '@/lib/format'
+import { sumMoney, toCents } from '@/lib/money'
 import { ChartFrame, useChartColors } from './ChartFrame'
 
 interface Props {
@@ -22,8 +23,9 @@ export function IncomeExpenseChart({ series, ...state }: Props) {
     Income: Number(p.income),
     Expenses: Number(p.expenses),
   }))
-  const totalIncome = (series?.points ?? []).reduce((s, p) => s + Number(p.income), 0)
-  const totalExpenses = (series?.points ?? []).reduce((s, p) => s + Number(p.expenses), 0)
+  // Totals are summed in whole cents (BigInt), not floats; Number() is only for drawing bars
+  const totalIncome = sumMoney((series?.points ?? []).map((p) => p.income))
+  const totalExpenses = sumMoney((series?.points ?? []).map((p) => p.expenses))
 
   return (
     <ChartFrame
@@ -31,7 +33,7 @@ export function IncomeExpenseChart({ series, ...state }: Props) {
       title="Income vs expenses"
       description={byMonth ? 'By month' : 'By day'}
       summary={`Bar chart of income and expenses ${byMonth ? 'by month' : 'by day'}. Total income ${formatMoney(totalIncome)}, total expenses ${formatMoney(totalExpenses)}. Use "Show table" for the exact numbers.`}
-      empty={!series || totalIncome + totalExpenses === 0}
+      empty={!series || (toCents(totalIncome) === 0n && toCents(totalExpenses) === 0n)}
       emptyTitle="No income or expenses in this period"
       emptyText="Add a transaction, or choose a longer period, to see this chart."
       chart={

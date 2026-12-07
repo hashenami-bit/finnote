@@ -110,7 +110,8 @@ export async function importTransactionsCsv(userId: string, text: unknown): Prom
       duplicates++
       continue
     }
-    seen.add(key) // also catches the same row repeated inside the file
+    // Identical rows inside the same file are kept (two bus rides on one day are real);
+    // only rows that already exist in the database count as duplicates.
     toInsert.push(data)
   }
 

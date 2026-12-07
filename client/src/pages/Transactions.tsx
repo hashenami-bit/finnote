@@ -48,6 +48,10 @@ export default function Transactions() {
   const debouncedSearch = useDebounce(search.trim(), 300)
   const query: TransactionFilters = { page, pageSize: PAGE_SIZE, search: debouncedSearch, ...filters, ...sort }
   const list = useTransactions(query)
+
+  // If the last row of the last page was deleted, step back to the new last page
+  const totalPages = list.data?.totalPages
+  if (totalPages !== undefined && page > Math.max(1, totalPages)) setPage(Math.max(1, totalPages))
   const accounts = useAccounts()
   const categories = useCategories()
   const remove = useDeleteTransaction()

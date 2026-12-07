@@ -51,3 +51,23 @@ Criteria used: security, correctness of money handling, maintainability, learnin
 
 ## D-11 Tooling versions pinned
 - TypeScript 6.0 (typescript-eslint 8.74 does not support TS 7 yet). Prisma 7.10 (stable). Node 26.
+
+## D-12 Overdraft rule: expenses may overdraw, transfers may not
+- Real life: a card payment or cash spend can push an account below zero (an overdraft or credit), and the user still needs to record it truthfully. So expense transactions are accepted even if the balance goes negative. The UI then shows "Overdrawn" as text, not colour alone.
+- A **transfer** is the user's own decision to move existing money, so it is blocked (422 `INSUFFICIENT_FUNDS`) when the source does not have enough.
+- Rejected: blocking expenses too. Users would then have to invent fake income to record a real payment, and the data would become untrue.
+
+## D-13 Time zone: server runs on `TZ=Asia/Tashkent`
+- Recurring due dates and "current month" use the server's "today". Hosts run on UTC (5 hours behind Tashkent), so between 00:00 and 05:00 local time the server would think it is still yesterday. Setting `TZ` in `render.yaml` fixes this for the target users. A multi-time-zone version would store a time zone per user.
+
+## D-14 CSV duplicates
+- Only rows that already exist in the database count as duplicates. Identical rows inside one file are real repeated purchases (two bus rides on one day) and are imported.
+
+## D-15 Goal status
+- A status the user sets is always kept. Automatic changes happen only when money changes it (a contribution reaches the target, or a removed contribution drops it below the target) or when the target amount is changed.
+
+## D-16 Resuming a paused recurring rule skips missed dates
+- Pausing means "skip these months". On resume, the next date moves to the first due date on or after today, so the app never posts months of back payments without asking.
+
+## D-17 Abuse limits (after the security audit)
+- 5 sign-ups per hour per IP. Failed logins: 10 per email per IP, plus 100 per email in total (so a stranger cannot easily lock the owner out). 50 accounts and 50 recurring rules per user, checked under a per-user database lock so parallel requests cannot pass the limit. Analytics ranges of 10 years or less. CSV parsing stops after 1,101 lines. Sessions end 30 days after login, and the token is replaced after a password or email change.

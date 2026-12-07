@@ -116,6 +116,13 @@ function EditForm({ item, onClose }: { item: RecurringTransaction; onClose: () =
   )
 }
 
+/** "Ended" once the next date is past the end date, "Paused" for inactive rules, else the next date. */
+function nextDueText(r: RecurringTransaction): string {
+  if (!r.isActive) return 'Paused'
+  if (r.endDate && r.nextExecutionDate.slice(0, 10) > r.endDate.slice(0, 10)) return 'Ended'
+  return formatDate(r.nextExecutionDate)
+}
+
 function ActiveSwitch({ item }: { item: RecurringTransaction }) {
   const toast = useToast()
   const update = useUpdateRecurring()
@@ -178,7 +185,7 @@ export default function Recurring() {
           </>
         }
       >
-        Repeating income and bills, such as salary or rent. FINNOTE does not post these automatically: press Post due items to create the transactions that are due.
+        Repeating income and bills, such as salary or rent. FINNOTE does not post these automatically: press Post due items to create the transactions that are due. Resuming a paused rule skips payments missed while paused.
       </PageIntro>
 
       <Card className="p-4 sm:p-5">
@@ -200,7 +207,7 @@ export default function Recurring() {
                     <tr key={r.id}>
                       <Td className="font-medium">{r.title}</Td>
                       <Td><Badge>{frequencyLabel[r.frequency]}</Badge></Td>
-                      <Td className="whitespace-nowrap">{formatDate(r.nextExecutionDate)}</Td>
+                      <Td className="whitespace-nowrap">{nextDueText(r)}</Td>
                       <Td>{r.account.name}</Td>
                       <Td className="text-right"><MoneyText value={r.amount} type={r.type} className="font-medium" /></Td>
                       <Td><ActiveSwitch item={r} /></Td>
@@ -220,7 +227,7 @@ export default function Recurring() {
                     <p className="font-medium">{r.title}</p>
                     <MoneyText value={r.amount} type={r.type} className="font-medium" />
                   </div>
-                  <p className="text-xs text-muted">{frequencyLabel[r.frequency]} · next {formatDate(r.nextExecutionDate)} · {r.account.name}</p>
+                  <p className="text-xs text-muted">{frequencyLabel[r.frequency]} · {nextDueText(r) === 'Paused' || nextDueText(r) === 'Ended' ? nextDueText(r) : `next ${nextDueText(r)}`} · {r.account.name}</p>
                   <div className="flex flex-wrap items-center gap-2">
                     <ActiveSwitch item={r} />
                     <Button size="sm" variant="secondary" onClick={() => openForm(r)} aria-label={`Edit ${r.title}`}><Pencil aria-hidden className="size-3.5" /> Edit</Button>

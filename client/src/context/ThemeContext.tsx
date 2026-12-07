@@ -5,7 +5,12 @@ import { useMe, useUpdateProfile } from '@/hooks/useAuth'
 const KEY = 'finnote-theme'
 
 function readStored(): Theme {
-  const v = localStorage.getItem(KEY)
+  let v: string | null = null
+  try {
+    v = localStorage.getItem(KEY)
+  } catch {
+    // storage blocked (e.g. Safari private mode): fall back to 'system'
+  }
   return v === 'light' || v === 'dark' || v === 'system' ? v : 'system'
 }
 
@@ -47,7 +52,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setThemeState(user.theme)
   }
   useEffect(() => {
-    localStorage.setItem(KEY, theme) // mirrored locally so the next page load has no flash
+    try {
+      localStorage.setItem(KEY, theme) // mirrored locally so the next page load has no flash
+    } catch {
+      // storage blocked: the theme still works for this visit
+    }
   }, [theme])
 
   const { mutate } = updateProfile

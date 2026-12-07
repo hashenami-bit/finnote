@@ -31,30 +31,42 @@ export async function listRecurring(userId: string): Promise<RecurringDto[]> {
 export const MAX_RECURRING_RULES = 50
 
 export async function createRecurring(userId: string, input: CreateInput): Promise<RecurringDto> {
-  if ((await prisma.recurringTransaction.count({ where: { userId } })) >= MAX_RECURRING_RULES) {
-    throw new HttpError(422, 'LIMIT_REACHED', `You can have at most ${MAX_RECURRING_RULES} recurring rules`)
-  }
   await requireOwnAccount(userId, input.accountId)
   if (input.categoryId) await requireCategoryOfType(userId, input.categoryId, input.type)
-  const created = await prisma.recurringTransaction.create({
-    data: {
-      userId,
-      accountId: input.accountId,
-      categoryId: input.categoryId,
-      title: input.title,
-      amount: input.amount,
-      type: input.type,
-      frequency: input.frequency,
-      startDate: parseDate(input.startDate),
-      endDate: input.endDate ? parseDate(input.endDate) : null,
-      nextExecutionDate: parseDate(input.startDate), // the first transaction is due on the start date
-    },
-    include: recurringInclude,
+  const created = await prisma.$transaction(async (tx) => {
+    // Per-user lock: two requests at the same moment cannot both pass the limit check
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'recurring:' + userId}))`
+    if ((await tx.recurringTransaction.count({ where: { userId } })) >= MAX_RECURRING_RULES) {
+      throw new HttpError(
+        422,
+        'LIMIT_REACHED',
+        `You can have at most ${MAX_RECURRING_RULES} recurring rules`,
+      )
+    }
+    return tx.recurringTransaction.create({
+      data: {
+        userId,
+        accountId: input.accountId,
+        categoryId: input.categoryId,
+        title: input.title,
+        amount: input.amount,
+        type: input.type,
+        frequency: input.frequency,
+        startDate: parseDate(input.startDate),
+        endDate: input.endDate ? parseDate(input.endDate) : null,
+        nextExecutionDate: parseDate(input.startDate), // the first transaction is due on the start date
+      },
+      include: recurringInclude,
+    })
   })
   return toRecurringDto(created)
 }
 
-export async function updateRecurring(userId: string, id: string, input: UpdateInput): Promise<RecurringDto> {
+export async function updateRecurring(
+  userId: string,
+  id: string,
+  input: UpdateInput,
+): Promise<RecurringDto> {
   const existing = await prisma.recurringTransaction.findFirst({ where: { id, userId } })
   if (!existing) throw notFound('Recurring transaction')
 
@@ -70,8 +82,21 @@ export async function updateRecurring(userId: string, id: string, input: UpdateI
       ...(input.title !== undefined ? { title: input.title } : {}),
       ...(input.amount !== undefined ? { amount: input.amount } : {}),
       ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
-      ...(input.endDate !== undefined ? { endDate: input.endDate ? parseDate(input.endDate) : null } : {}),
+      ...(input.endDate !== undefined
+        ? { endDate: input.endDate ? parseDate(input.endDate) : null }
+        : {}),
       ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+      // Resuming a paused rule skips the dates missed while it was paused
+      ...(input.isActive === true && !existing.isActive
+        ? {
+            nextExecutionDate: firstOnOrAfter(
+              existing.startDate,
+              existing.frequency,
+              existing.nextExecutionDate,
+              parseDate(todayIso()),
+            ),
+          }
+        : {}),
     },
     include: recurringInclude,
   })
@@ -79,7 +104,10 @@ export async function updateRecurring(userId: string, id: string, input: UpdateI
 }
 
 export async function deleteRecurring(userId: string, id: string) {
-  const existing = await prisma.recurringTransaction.findFirst({ where: { id, userId }, select: { id: true } })
+  const existing = await prisma.recurringTransaction.findFirst({
+    where: { id, userId },
+    select: { id: true },
+  })
   if (!existing) throw notFound('Recurring transaction')
   // Transactions already created by this rule stay (their recurring_id becomes empty).
   await prisma.recurringTransaction.delete({ where: { id } })
@@ -89,6 +117,15 @@ export async function deleteRecurring(userId: string, id: string) {
 function occurrence(start: Date, frequency: Frequency, n: number): Date {
   if (frequency === 'WEEKLY') return addDays(start, 7 * n)
   return addMonths(start, (frequency === 'MONTHLY' ? 1 : 12) * n)
+}
+
+/** First due date that is on or after both `notBefore` dates (used when a paused rule is resumed). */
+function firstOnOrAfter(start: Date, frequency: Frequency, current: Date, today: Date): Date {
+  const limit = current > today ? current : today
+  let n = 0
+  let date = occurrence(start, frequency, n)
+  while (date < limit && n < 100_000) date = occurrence(start, frequency, ++n)
+  return date
 }
 
 /**
@@ -114,7 +151,11 @@ export async function runRecurring(userId: string): Promise<RunRecurringResult> 
       let n = 0
       let date = occurrence(rule.startDate, rule.frequency, n)
       // Skip occurrences that were already handled, collect the due ones.
-      while (date <= today && (!rule.endDate || date <= rule.endDate) && dueDates.length < MAX_PER_RULE) {
+      while (
+        date <= today &&
+        (!rule.endDate || date <= rule.endDate) &&
+        dueDates.length < MAX_PER_RULE
+      ) {
         if (date >= rule.nextExecutionDate) dueDates.push(date)
         n++
         date = occurrence(rule.startDate, rule.frequency, n)
@@ -138,7 +179,10 @@ export async function runRecurring(userId: string): Promise<RunRecurringResult> 
         created += result.count
       }
       // `date` is now the first occurrence that was NOT created: that is the next one due.
-      await tx.recurringTransaction.update({ where: { id: rule.id }, data: { nextExecutionDate: date } })
+      await tx.recurringTransaction.update({
+        where: { id: rule.id },
+        data: { nextExecutionDate: date },
+      })
     }
     return { created }
   })

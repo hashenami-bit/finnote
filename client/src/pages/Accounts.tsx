@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { z } from 'zod'
-import { Pencil, Plus, Trash2, Wallet } from 'lucide-react'
+import { AlertTriangle, Pencil, Plus, Trash2, Wallet } from 'lucide-react'
 import { accountTypeLabels, accountTypes, createAccountSchema, type Account, type CreateAccountInput } from '@finnote/shared'
 import { PageIntro } from '@/components/layout/PageIntro'
 import { Badge, Button, Card, ConfirmDialog, EmptyState, ErrorState, FormError, Input, LoadingRegion, Modal, Select, Skeleton } from '@/components/ui'
@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useAccounts, useCreateAccount, useDeleteAccount, useUpdateAccount } from '@/hooks/useAccounts'
 import { formatMoney } from '@/lib/format'
 import { applyApiError } from '@/lib/forms'
+import { toCents } from '@/lib/money'
 import { errorMessage } from '@/services/api'
 
 type Output = z.output<typeof createAccountSchema>
@@ -113,7 +114,11 @@ export default function Accounts() {
                   <h2 className="min-w-0 break-words font-semibold">{a.name}</h2>
                   <Badge>{accountTypeLabels[a.type]}</Badge>
                 </div>
-                <p className="num mt-3 text-2xl font-semibold tracking-tight">{formatMoney(a.balance)}</p>
+                <p className="num mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-2xl font-semibold tracking-tight">
+                  {formatMoney(a.balance)}
+                  {/* Expenses may take a balance below zero: say it in words, not just with the minus sign */}
+                  {toCents(a.balance) < 0n && <Badge tone="danger" icon={<AlertTriangle aria-hidden className="size-3" />}>Overdrawn</Badge>}
+                </p>
                 <p className="mt-1 text-xs text-muted">
                   Opening balance {formatMoney(a.openingBalance)} · {a.transactionCount} transaction{a.transactionCount === 1 ? '' : 's'}
                 </p>

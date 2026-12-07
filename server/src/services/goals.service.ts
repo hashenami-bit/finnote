@@ -61,10 +61,16 @@ async function lockOwnGoal(tx: Prisma.TransactionClient, userId: string, id: str
   return tx.savingsGoal.findUniqueOrThrow({ where: { id } })
 }
 
-/** ACTIVE <-> COMPLETED follows the saved amount. ARCHIVED is never changed automatically. */
-function autoStatus(status: GoalStatus, saved: Decimal, target: Decimal): GoalStatus {
+/**
+ * Automatic status rules (ARCHIVED is never changed automatically):
+ * - an ACTIVE goal becomes COMPLETED when money or a lower target makes saved >= target;
+ * - a COMPLETED goal re-opens only when money removal or a higher target makes saved < target
+ *   (`wasReached` = saved >= target before the change, so a goal the user marked complete
+ *   by hand is never re-opened just because they edited its name).
+ */
+function autoStatus(status: GoalStatus, saved: Decimal, target: Decimal, wasReached: boolean): GoalStatus {
   if (status === 'ACTIVE' && saved.gte(target)) return 'COMPLETED'
-  if (status === 'COMPLETED' && saved.lt(target)) return 'ACTIVE'
+  if (status === 'COMPLETED' && wasReached && saved.lt(target)) return 'ACTIVE'
   return status
 }
 
@@ -72,12 +78,12 @@ export async function updateGoal(userId: string, id: string, input: UpdateInput)
   await prisma.$transaction(async (tx) => {
     const goal = await lockOwnGoal(tx, userId, id)
     const target = input.targetAmount !== undefined ? new Decimal(input.targetAmount) : goal.targetAmount
-    // Explicit COMPLETED / ARCHIVED wins. Otherwise (ACTIVE or no status sent) the saved amount
-    // decides, so a changed target can complete or re-open the goal.
+    const saved = await savedAmount(tx, id)
+    // A status the user sends is always kept. Otherwise only a changed target can change it.
+    const targetChanged = input.targetAmount !== undefined && !target.eq(goal.targetAmount)
     const status =
-      input.status && input.status !== 'ACTIVE'
-        ? input.status
-        : autoStatus(input.status ?? goal.status, await savedAmount(tx, id), target)
+      input.status ??
+      (targetChanged ? autoStatus(goal.status, saved, target, saved.gte(goal.targetAmount)) : goal.status)
     await tx.savingsGoal.update({
       where: { id },
       data: {
@@ -112,7 +118,7 @@ export async function addContribution(userId: string, goalId: string, input: Con
         description: input.description,
       },
     })
-    const status = autoStatus(goal.status, await savedAmount(tx, goalId), goal.targetAmount)
+    const status = autoStatus(goal.status, await savedAmount(tx, goalId), goal.targetAmount, true)
     if (status !== goal.status) await tx.savingsGoal.update({ where: { id: goalId }, data: { status } })
   })
   return getGoal(userId, goalId)
@@ -121,9 +127,11 @@ export async function addContribution(userId: string, goalId: string, input: Con
 export async function deleteContribution(userId: string, goalId: string, contributionId: string) {
   await prisma.$transaction(async (tx) => {
     const goal = await lockOwnGoal(tx, userId, goalId)
+    const savedBefore = await savedAmount(tx, goalId)
     const found = await tx.savingsContribution.deleteMany({ where: { id: contributionId, goalId } })
     if (found.count === 0) throw notFound('Contribution')
-    const status = autoStatus(goal.status, await savedAmount(tx, goalId), goal.targetAmount)
+    const wasReached = savedBefore.gte(goal.targetAmount)
+    const status = autoStatus(goal.status, await savedAmount(tx, goalId), goal.targetAmount, wasReached)
     if (status !== goal.status) await tx.savingsGoal.update({ where: { id: goalId }, data: { status } })
   })
   return getGoal(userId, goalId)

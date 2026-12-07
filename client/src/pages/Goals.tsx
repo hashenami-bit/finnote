@@ -130,8 +130,15 @@ function GoalDetail({ goalId, onClose, onEdit }: { goalId: string; onClose: () =
   const [confirmContribution, setConfirmContribution] = useState<string | null>(null)
   const g = detail.data
 
+  // The toast follows the status the server really returned (it may differ from what was asked)
   const setStatus = (status: GoalStatus, message: string) =>
-    update.mutate({ id: goalId, input: { status } }, { onSuccess: () => toast.success(message), onError: (e) => toast.error(errorMessage(e)) })
+    update.mutate(
+      { id: goalId, input: { status } },
+      {
+        onSuccess: (saved) => toast.success(saved.status === status ? message : `Goal is now ${statusLabel[saved.status].toLowerCase()}`),
+        onError: (e) => toast.error(errorMessage(e)),
+      },
+    )
 
   if (detail.isPending) return <LoadingRegion label="Loading goal"><Skeleton className="h-40" /></LoadingRegion>
   if (detail.isError || !g) return <ErrorState error={detail.error} onRetry={() => void detail.refetch()} />

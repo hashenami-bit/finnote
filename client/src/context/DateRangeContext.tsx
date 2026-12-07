@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { rangeForPreset, type PeriodPreset } from '@finnote/shared'
 
 interface DateRangeValue {
@@ -14,6 +14,22 @@ const DateRangeContext = createContext<DateRangeValue | null>(null)
 export function DateRangeProvider({ children }: { children: ReactNode }) {
   const [preset, setPresetState] = useState<PeriodPreset>('this-month')
   const [range, setRange] = useState(() => rangeForPreset('this-month'))
+
+  // A tab left open past midnight / month end: recompute preset ranges when the user comes back
+  useEffect(() => {
+    if (preset === 'custom') return
+    const refresh = () => {
+      if (document.visibilityState === 'hidden') return
+      const next = rangeForPreset(preset)
+      setRange((r) => (r.from === next.from && r.to === next.to ? r : next))
+    }
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [preset])
 
   const value = useMemo<DateRangeValue>(
     () => ({

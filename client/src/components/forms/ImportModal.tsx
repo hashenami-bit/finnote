@@ -64,7 +64,7 @@ function ImportForm({ onClose }: { onClose: () => void }) {
             <dd className="num text-lg font-semibold">{result.imported}</dd>
           </div>
           <div className="rounded-md bg-sunken p-3">
-            <dt className="text-muted">Duplicates skipped</dt>
+            <dt className="text-muted">Already in database (skipped)</dt>
             <dd className="num text-lg font-semibold">{result.duplicates}</dd>
           </div>
           <div className="rounded-md bg-sunken p-3">
@@ -107,7 +107,7 @@ function ImportForm({ onClose }: { onClose: () => void }) {
       <pre className="overflow-x-auto rounded-md bg-sunken p-3 text-xs">date,title,amount,type,account,category,description</pre>
       <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
         <li>Dates look like 2026-12-07. Type is INCOME or EXPENSE.</li>
-        <li>Rows with problems are skipped and listed afterwards. Duplicates are skipped.</li>
+        <li>Rows with problems are skipped and listed afterwards. Rows already in your transactions are skipped as duplicates; identical rows inside this file are both imported.</li>
       </ul>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="csv-file" className="text-sm font-medium">

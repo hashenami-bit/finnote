@@ -9,6 +9,7 @@ import { useDateRange } from '@/context/DateRangeContext'
 import { useAccountActivity, useCategoryTotals, useIncomeExpenses, useTrends } from '@/hooks/useAnalytics'
 import { useGoals } from '@/hooks/useGoals'
 import { formatMoney } from '@/lib/format'
+import { toCents } from '@/lib/money'
 
 export default function Analytics() {
   const { from, to } = useDateRange()
@@ -63,7 +64,7 @@ export default function Analytics() {
                   <Td className="num whitespace-nowrap text-right">{formatMoney(a.expenses)}</Td>
                   <Td className="num whitespace-nowrap text-right">{formatMoney(a.transfersIn)}</Td>
                   <Td className="num whitespace-nowrap text-right">{formatMoney(a.transfersOut)}</Td>
-                  <Td className="num whitespace-nowrap text-right font-medium">{formatMoney(a.balance)}</Td>
+                  <Td className="num whitespace-nowrap text-right font-medium">{formatMoney(a.balance)}{toCents(a.balance) < 0n && ' (overdrawn)'}</Td>
                 </tr>
               ))}
             </tbody>

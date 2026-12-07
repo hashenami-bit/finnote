@@ -25,7 +25,7 @@ export function ProgressBar({
       <div
         className={cn(
           'h-full rounded-full transition-[width] duration-500',
-          tone === 'accent' && 'bg-accent',
+          tone === 'accent' && 'bg-ink', // on track = black; red only means over the limit
           tone === 'warn' && 'bg-warn',
           tone === 'danger' && 'bg-danger',
         )}

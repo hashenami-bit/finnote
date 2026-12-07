@@ -3,12 +3,12 @@ import { BarChart3, Table2 } from 'lucide-react'
 import { Button, CardSection, EmptyState, ErrorState, LoadingRegion, Skeleton } from '@/components/ui'
 import { useTheme } from '@/context/ThemeContext'
 
-/** Colours used by every chart. Income = teal. Expenses = neutral grey (and hatched / dashed, so colour is not the only clue). */
+/** Colours used by every chart. Income = black (white in dark mode). Expenses = brand red (and hatched / dashed, so colour is not the only clue). */
 export function useChartColors() {
   const { resolved } = useTheme()
   return resolved === 'dark'
-    ? { income: '#2dd4bf', expense: '#a3a3a8', grid: '#2a2a2d', text: '#a3a3a8', tooltipBg: '#151516' }
-    : { income: '#0f766e', expense: '#52525b', grid: '#e4e4e1', text: '#5c5c58', tooltipBg: '#ffffff' }
+    ? { income: '#f2f2f0', expense: '#f87171', grid: '#2a2a2d', text: '#a3a3a8', tooltipBg: '#151516' }
+    : { income: '#111110', expense: '#d92d20', grid: '#e4e4e1', text: '#5c5c58', tooltipBg: '#ffffff' }
 }
 
 interface Props {

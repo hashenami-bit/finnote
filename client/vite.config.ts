@@ -7,6 +7,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     conditions: ['development'],
+    // node_modules is a symlink to node_modules.nosync (iCloud). Keep the symlink path so Vite
+    // still sees "node_modules" in it and pre-bundles React etc. for the browser.
+    preserveSymlinks: true,
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   server: {

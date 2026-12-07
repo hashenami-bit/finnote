@@ -105,7 +105,7 @@ function Appearance() {
       <legend className="sr-only">Theme</legend>
       <div className="grid max-w-md gap-2 sm:grid-cols-3">
         {themeOptions.map(({ value, label, icon: Icon }) => (
-          <label key={value} className="flex cursor-pointer items-center justify-center gap-2 rounded-md border border-field px-3 py-2.5 text-sm font-medium has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text">
+          <label key={value} className="flex cursor-pointer items-center justify-center gap-2 rounded-md border border-field px-3 py-2.5 text-sm font-medium has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-bg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text">
             <input type="radio" name="theme" value={value} checked={theme === value} onChange={() => setTheme(value)} className="sr-only" />
             <Icon aria-hidden className="size-4" />
             {label}

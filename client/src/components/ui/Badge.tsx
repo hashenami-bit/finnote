@@ -10,7 +10,7 @@ export function Badge({ tone = 'neutral', icon, children }: { tone?: Tone; icon?
       className={cn(
         'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium',
         tone === 'neutral' && 'bg-sunken text-muted',
-        tone === 'accent' && 'bg-accent-soft text-accent-text',
+        tone === 'accent' && 'bg-ink text-bg',
         tone === 'warn' && 'bg-warn-soft text-warn',
         tone === 'danger' && 'bg-danger-soft text-danger',
       )}

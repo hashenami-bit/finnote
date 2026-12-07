@@ -139,9 +139,9 @@ function ActiveSwitch({ item }: { item: RecurringTransaction }) {
       aria-label={`${item.title} is ${item.isActive ? 'active' : 'paused'}`}
       onClick={toggle}
       disabled={update.isPending}
-      className={`inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-xs font-medium ${item.isActive ? 'border-accent bg-accent-soft text-accent-text' : 'border-field text-muted'}`}
+      className={`inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-xs font-medium ${item.isActive ? 'border-ink bg-sunken text-ink' : 'border-field text-muted'}`}
     >
-      <span className={`block size-4 rounded-full ${item.isActive ? 'bg-accent' : 'bg-field'}`} aria-hidden />
+      <span className={`block size-4 rounded-full ${item.isActive ? 'bg-ink' : 'bg-field'}`} aria-hidden />
       {item.isActive ? 'Active' : 'Paused'}
     </button>
   )

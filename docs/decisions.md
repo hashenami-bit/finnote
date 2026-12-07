@@ -71,3 +71,10 @@ Criteria used: security, correctness of money handling, maintainability, learnin
 
 ## D-17 Abuse limits (after the security audit)
 - 5 sign-ups per hour per IP. Failed logins: 10 per email per IP, plus 20 per email in total. Trade-off: a lower total stops guessing spread over many IPs, but lets a stranger block a known email for up to 15 minutes. Two automated reviews pulled in opposite directions here; 20 is the middle ground. A CAPTCHA or progressive delays would remove the trade-off but are out of scope. 50 accounts and 50 recurring rules per user, checked under a per-user database lock so parallel requests cannot pass the limit. Analytics ranges of 10 years or less. CSV parsing stops after 1,101 lines. Sessions end 30 days after login, and the token is replaced after a password or email change.
+
+## D-18 Brand colours: black, white and red
+- Taken from the student's earlier FINNOTE AI site (Wix, 2024) and approved in a Claude Design canvas (copy in `docs/design/claude-design-canvas/`).
+- Red (`--accent`) marks the brand (logo, active menu item, links, focus ring, the main sign-up button) and money going out (expense bars, over-budget). Everyday buttons are black (`primary`), the red button is `brand`.
+- Income is shown in black with a "+" sign, never red. Progress that is on track is black; red only means over the limit. Colour is never the only clue (signs, words, icons and hatching stay).
+- The sidebar, the landing hero and the Insights strip are always black: they carry the `dark` class, which switches the colour tokens inside them.
+- Insights are simple rules on numbers the dashboard already loads (savings rate, biggest category, fullest budget). Not AI, so the app does not claim to be "AI-powered".

@@ -56,7 +56,8 @@ export function AppLayout() {
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-surface transition-transform duration-200',
+          // "dark" switches the colour tokens inside the sidebar, so it is always black like the brand
+          'dark fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-black text-ink transition-transform duration-200',
           // On phones the sidebar slides in; "invisible" also removes it from the tab order while hidden
           drawerOpen ? 'translate-x-0' : 'max-lg:invisible max-lg:-translate-x-full',
         )}
@@ -85,7 +86,7 @@ export function AppLayout() {
                   className={({ isActive }) =>
                     cn(
                       'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium',
-                      isActive ? 'bg-accent-soft text-accent-text' : 'text-muted hover:bg-sunken hover:text-ink',
+                      isActive ? 'bg-sunken text-ink shadow-[inset_3px_0_0_var(--accent)]' : 'text-muted hover:bg-sunken hover:text-ink',
                     )
                   }
                 >

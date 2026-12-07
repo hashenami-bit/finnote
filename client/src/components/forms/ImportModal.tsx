@@ -55,7 +55,7 @@ function ImportForm({ onClose }: { onClose: () => void }) {
     return (
       <div className="space-y-4">
         <p className="flex items-center gap-2 text-sm font-medium">
-          <CheckCircle2 aria-hidden className="size-4 text-accent-text" />
+          <CheckCircle2 aria-hidden className="size-4 text-ink" />
           Import finished
         </p>
         <dl className="grid grid-cols-3 gap-3 text-sm">

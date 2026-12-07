@@ -25,6 +25,10 @@ UDE5007CM Web Development coursework: a personal finance app (React + Express + 
 - npm 12 blocks install scripts. Allowed packages are listed in root `package.json` `allowScripts` (pinned versions). That's why we use `@node-rs/argon2`, not `argon2`.
 - Pinned: TypeScript ~6.0 (typescript-eslint can't do TS 7), Prisma 7.10 (npm `latest` was an 8.0 RC).
 - The iCloud nosync script renames `node_modules` → `node_modules.nosync`. ESLint and Prettier ignore `*.nosync`.
+- Because of that symlink, `client/vite.config.ts` needs `resolve.preserveSymlinks: true`, or Vite dev crashes with "react-dom/client does not provide createRoot".
+- The browser preview sets `PORT=5173`, which the API would take. `.claude/launch.json` runs `PORT=3000 npm run dev`.
+- Colours: red = brand and money out, black = income and normal buttons (D-18). `Button` variants: `primary` (black), `brand` (red), `danger`.
+- Prettier isn't applied repo-wide yet. Don't run `prettier --write` on existing files (it rewrites the whole file); format only new files.
 - zsh doesn't word-split `$VAR`. Use arrays for curl header lists.
 - Hosting: Render web (free, sleeps after 15 min) + Neon Postgres (Render's free DB is deleted after 30 days). `TZ=Asia/Tashkent` is set in `render.yaml`.
 

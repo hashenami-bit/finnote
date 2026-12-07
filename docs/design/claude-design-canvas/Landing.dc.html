@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FINNOTE welcome page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+body{margin:0;background:#0a0a0a}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #fafafa; background: #0a0a0a; min-height: 1560px">
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 22px 64px; border-bottom: 1px solid #262626">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <div style="width: 30px; height: 30px; border-radius: 7px; background: {{accent}}; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800">F</div>
+      <span style="font-weight: 800; letter-spacing: 0.06em">FINNOTE</span>
+    </div>
+    <nav aria-label="Welcome" style="display: flex; align-items: center; gap: 28px; font-size: 14px">
+      <a href="#features" style="color: #d4d4d4; text-decoration: none">Features</a>
+      <a href="#faq" style="color: #d4d4d4; text-decoration: none">FAQ</a>
+      <a href="Main.dc.html" style="color: #fafafa; text-decoration: none; font-weight: 500">Log in</a>
+      <a href="Main.dc.html" style="height: 40px; padding: 0 18px; border-radius: 8px; background: {{accent}}; color: #fff; text-decoration: none; font-weight: 600; display: flex; align-items: center">Create account</a>
+    </nav>
+  </header>
+
+  <section style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: center; padding: 72px 64px 80px">
+    <div>
+      <p style="margin: 0 0 18px; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: {{accent}}">Personal finance, made simple</p>
+      <h1 style="margin: 0; font-size: 120px; line-height: 0.92; font-weight: 900; letter-spacing: -0.04em">FINNOTE</h1>
+      <p style="margin: 28px 0 0; font-size: 24px; line-height: 1.4; color: #e5e5e5; max-width: 560px">Log income. Track expenses. See where your soʻm goes, clearly.</p>
+      <div style="display: flex; gap: 12px; margin-top: 36px">
+        <a href="Main.dc.html" style="height: 48px; padding: 0 24px; border-radius: 10px; background: {{accent}}; color: #fff; text-decoration: none; font-weight: 600; display: flex; align-items: center">Start for free</a>
+        <a href="Main.dc.html" style="height: 48px; padding: 0 24px; border-radius: 10px; border: 1px solid #404040; color: #fafafa; text-decoration: none; font-weight: 500; display: flex; align-items: center">I have an account</a>
+      </div>
+      <p style="margin: 18px 0 0; font-size: 13px; color: #a3a3a3">No card needed. Your data stays in your own account.</p>
+    </div>
+    <svg role="img" aria-label="FINNOTE line pattern" viewBox="0 0 520 420" style="width: 100%; height: auto">
+      <g fill="none" stroke="#fafafa" stroke-width="3">
+        <sc-for list="{{arcs}}" as="a" hint-placeholder-count="9">
+          <path d="{{a}}"/>
+        </sc-for>
+      </g>
+      <g fill="none" stroke="{{accent}}" stroke-width="3">
+        <path d="M20 40 l40 40 l-40 40 M44 40 l40 40 l-40 40 M68 40 l40 40 l-40 40"/>
+        <path d="M500 40 l-40 40 l40 40 M476 40 l-40 40 l40 40 M452 40 l-40 40 l40 40"/>
+        <path d="M200 410 l60 -60 l60 60 M220 410 l40 -40 l40 40"/>
+      </g>
+    </svg>
+  </section>
+
+  <section id="features" style="padding: 64px; background: #fafafa; color: #18181b">
+    <h2 style="margin: 0; font-size: 36px; font-weight: 800; letter-spacing: -0.02em">Everything in one place</h2>
+    <p style="margin: 10px 0 36px; font-size: 16px; color: #52525b">Simple steps, clear numbers, no spreadsheets needed.</p>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <sc-for list="{{features}}" as="f" hint-placeholder-count="3">
+        <article style="background: #fff; border: 1px solid #e4e4e7; border-top: 4px solid {{accent}}; border-radius: 10px; padding: 24px">
+          <p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: {{accent}}">{{f.kicker}}</p>
+          <h3 style="margin: 10px 0 8px; font-size: 20px; font-weight: 700">{{f.title}}</h3>
+          <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3f3f46">{{f.body}}</p>
+        </article>
+      </sc-for>
+    </div>
+    <div style="margin-top: 20px; display: flex; align-items: center; gap: 20px; background: #0a0a0a; color: #fafafa; border-radius: 10px; padding: 24px 28px">
+      <div style="font-size: 28px; font-weight: 800; color: {{accent}}">CSV</div>
+      <div>
+        <div style="font-size: 17px; font-weight: 600">Works with Excel</div>
+        <div style="font-size: 14px; color: #d4d4d4; margin-top: 4px">Import a bank statement or export your transactions as a CSV file, then open it in Excel or Google Sheets.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding: 64px; background: #fff; color: #18181b">
+    <h2 style="margin: 0 0 28px; font-size: 36px; font-weight: 800; letter-spacing: -0.02em">Questions</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px">
+      <sc-for list="{{faq}}" as="q" hint-placeholder-count="4">
+        <div style="border-top: 1px solid #e4e4e7; padding: 20px 0">
+          <h3 style="margin: 0 0 6px; font-size: 17px; font-weight: 600">{{q.q}}</h3>
+          <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #52525b">{{q.a}}</p>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <footer style="display: flex; justify-content: space-between; padding: 28px 64px; font-size: 13px; color: #a3a3a3; border-top: 1px solid #262626">
+    <span>FINNOTE · UDE5007CM student project</span>
+    <span><a href="#" style="color: #d4d4d4">Privacy</a></span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#dc2626","options":["#dc2626","#0f766e","#1d4ed8","#fafafa"]},"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#dc2626';
+    const arcs = [];
+    for (let i = 0; i < 9; i++) {
+      const o = i * 14;
+      arcs.push(`M${130 + o} 0 C ${130 + o} 220, ${200 + o} 260, ${260} ${300 - i * 6} C ${320 - o} 260, ${390 - o} 220, ${390 - o} 0`);
+    }
+    return {
+      accent, arcs,
+      features: [
+        { kicker: 'Track', title: 'Every soʻm, every account', body: 'Add income and expenses in seconds. Cards, cash and savings each keep their own balance, and transfers move money between them.' },
+        { kicker: 'Plan', title: 'Budgets and savings goals', body: 'Set a monthly limit per category and see a warning before you go over. Save towards a goal and watch the bar fill up.' },
+        { kicker: 'Understand', title: 'Clear insights', body: 'Charts show income against expenses and where your money went, for this month or any period you choose.' },
+      ],
+      faq: [
+        { q: 'Is my data safe?', a: 'Passwords are stored as a secure hash, never as text. Only you can see your own records.' },
+        { q: 'Can I use it with Excel?', a: 'Yes. Export your transactions as CSV, or import a CSV file from your bank.' },
+        { q: 'Which currency does it use?', a: 'Uzbekistani soʻm (UZS). Amounts are kept exact to the tiyin, with no rounding errors.' },
+        { q: 'Does it cost anything?', a: 'No. FINNOTE is a free student project.' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

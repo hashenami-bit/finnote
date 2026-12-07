@@ -38,7 +38,8 @@ export function IncomeExpenseChart({ series, ...state }: Props) {
       emptyText="Add a transaction, or choose a longer period, to see this chart."
       chart={
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 8, bottom: 16, left: 0 }}>
+          {/* barGap 1: with 31 days on a narrow screen the default gap left 1-pixel bars */}
+          <BarChart data={data} barGap={1} margin={{ top: 8, right: 8, bottom: 16, left: 0 }}>
             <defs>
               {/* Diagonal stripes make "Expenses" recognisable without colour */}
               <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">

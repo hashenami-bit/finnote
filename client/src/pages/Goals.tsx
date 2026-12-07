@@ -250,7 +250,7 @@ export default function Goals() {
             type="button"
             aria-pressed={tab === t}
             onClick={() => setTab(t)}
-            className={`rounded px-3 py-1.5 text-sm font-medium ${tab === t ? 'bg-accent text-white' : 'text-muted hover:text-ink'}`}
+            className={`rounded px-3 py-1.5 text-sm font-medium ${tab === t ? 'bg-ink text-bg' : 'text-muted hover:text-ink'}`}
           >
             {statusLabel[t]} <span className="num opacity-80">({all.filter((g) => g.status === t).length})</span>
           </button>

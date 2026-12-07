@@ -13,10 +13,12 @@
   --field: #8c8c86; /* input borders: 3:1 contrast against white */
   --ink: #111110;
   --muted: #5c5c58;
-  --accent: #0f766e;
-  --accent-hover: #115e59;
-  --accent-soft: #e3f3f1;
-  --accent-text: #0f766e;
+  /* FINNOTE brand: black, white and red. Red marks the brand and money going out. */
+  --accent: #d92d20;
+  --accent-hover: #b42318;
+  --accent-soft: #fdeceb;
+  --accent-text: #c4261b;
+  --income: var(--ink); /* income is shown in black with a + sign */
   --danger: #b42318;
   --danger-soft: #fdeceb;
   --warn: #92400e;
@@ -31,10 +33,11 @@
   --field: #7a7a80;
   --ink: #f2f2f0;
   --muted: #a3a3a8;
-  --accent: #0f766e;
-  --accent-hover: #13857b;
-  --accent-soft: #10302d;
-  --accent-text: #2dd4bf;
+  --accent: #dc2626;
+  --accent-hover: #ef4444;
+  --accent-soft: #2c1214;
+  --accent-text: #f87171;
+  --income: var(--ink);
   --danger: #f87171;
   --danger-soft: #2c1618;
   --warn: #fbbf24;
@@ -55,6 +58,7 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-accent-text: var(--accent-text);
+  --color-income: var(--income);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-warn: var(--warn);

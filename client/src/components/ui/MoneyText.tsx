@@ -18,7 +18,7 @@ export function MoneyText({
   const isZero = toCents(value) === 0n
   const sign = isZero ? '' : type === 'INCOME' ? '+' : type === 'EXPENSE' ? '−' : ''
   return (
-    <span className={cn('num whitespace-nowrap', type === 'INCOME' && !isZero && 'text-accent-text', className)}>
+    <span className={cn('num whitespace-nowrap', type === 'INCOME' && !isZero && 'text-income', className)}>
       {sign}
       {formatMoney(value)}
     </span>

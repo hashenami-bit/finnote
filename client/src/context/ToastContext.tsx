@@ -45,7 +45,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border border-line bg-surface p-3 text-sm shadow-lg"
           >
             {t.kind === 'success' ? (
-              <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-text" />
+              <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-ink" />
             ) : (
               <XCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
             )}

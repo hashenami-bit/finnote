@@ -204,6 +204,7 @@ Marks in brackets come from the brief's rubric.
 - [x] P0 Loading / error / empty / success states on every page.
 - [x] P0 Responsive on 375 px / 768 px / 1280 px. Keyboard navigation and visible focus.
 - [x] P1 Budgets page. Theme toggle saved to the profile.
+- [x] P1 Black & red brand from the old FINNOTE AI site, Insights strip on the dashboard, new landing hero + FAQ (2026-12-07, D-18). Design canvas: Claude Design artifact, copy in `docs/design/claude-design-canvas/`.
 
 ### Phase 4: Integration and analytics ✅ (recurring done too)  (Integration 10)
 - [x] P0 All pages use the real API (TanStack Query). No mock data anywhere.

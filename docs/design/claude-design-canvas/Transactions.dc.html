@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FINNOTE transactions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#f7f7f8}
+a{color:#0f766e}a:hover{color:#115e59}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 1020px; font-family: Inter, system-ui, sans-serif; color: #18181b; background: #f7f7f8">
+  <nav aria-label="Main" style="flex: 1 1 220px; max-width: 248px; background: #ffffff; border-right: 1px solid #e4e4e7; padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 4px 8px 20px">
+      <div style="width: 30px; height: 30px; border-radius: 7px; background: {{accent}}; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700">F</div>
+      <span style="font-weight: 700; letter-spacing: 0.04em">FINNOTE</span>
+    </div>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="9">
+      <a href="{{n.href}}" style="{{n.style}}">{{n.label}}</a>
+    </sc-for>
+    <p style="margin: auto 8px 0; font-size: 12px; color: #52525b; line-height: 1.5">All amounts are in Uzbekistani soʻm (UZS).</p>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 32px; background: #ffffff; border-bottom: 1px solid #e4e4e7">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 600">Transactions</h1>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+        <button style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; background: #fff; padding: 0 14px; font: inherit; font-size: 14px; cursor: pointer">Import CSV</button>
+        <button style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; background: #fff; padding: 0 14px; font: inherit; font-size: 14px; cursor: pointer">Export CSV</button>
+        <button style="height: 40px; border: 0; border-radius: 8px; background: {{accent}}; color: #fff; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Add transaction</button>
+      </div>
+    </header>
+    <div style="padding: 28px 32px; display: flex; flex-direction: column; gap: 20px; max-width: 1180px; width: 100%; box-sizing: border-box">
+      <section aria-label="Filters" style="background: #fff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="5">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #52525b; flex: 1 1 150px">{{f.label}}
+            <span style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; color: #18181b; font-size: 14px; background: #fff">{{f.value}}<span aria-hidden="true" style="color: #a1a1aa">{{f.icon}}</span></span>
+          </label>
+        </sc-for>
+        <button style="height: 40px; border: 0; background: transparent; color: {{accent}}; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Clear filters</button>
+      </section>
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 13px; color: #52525b">
+        <span>8 transactions</span>
+        <span>Income <strong style="color: {{accent}}; font-variant-numeric: tabular-nums">+6 500 000</strong></span>
+        <span>Expenses <strong style="color: #18181b; font-variant-numeric: tabular-nums">−3 465 000.50</strong></span>
+        <span>Transfers are shown on the Transfers page</span>
+      </div>
+      <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 10px; overflow: hidden">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px">
+          <thead>
+            <tr style="background: #fafafa; text-align: left; color: #52525b; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em">
+              <th scope="col" style="padding: 12px 20px; font-weight: 600">Date</th>
+              <th scope="col" style="padding: 12px 12px; font-weight: 600">Description</th>
+              <th scope="col" style="padding: 12px 12px; font-weight: 600">Category</th>
+              <th scope="col" style="padding: 12px 12px; font-weight: 600">Account</th>
+              <th scope="col" style="padding: 12px 12px; font-weight: 600; text-align: right">Amount</th>
+              <th scope="col" style="padding: 12px 20px; font-weight: 600; text-align: right"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+              <tr style="border-top: 1px solid #f4f4f5">
+                <td style="padding: 14px 20px; color: #52525b; white-space: nowrap">{{r.date}}</td>
+                <td style="padding: 14px 12px"><div style="font-weight: 500">{{r.title}}</div><div style="font-size: 12px; color: #71717a">{{r.note}}</div></td>
+                <td style="padding: 14px 12px"><span style="display: inline-block; padding: 3px 10px; border-radius: 999px; background: #f4f4f5; font-size: 12px; color: #3f3f46">{{r.cat}}</span></td>
+                <td style="padding: 14px 12px; color: #3f3f46">{{r.acc}}</td>
+                <td style="padding: 14px 12px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: {{r.color}}">{{r.amount}}</td>
+                <td style="padding: 14px 20px; text-align: right; white-space: nowrap"><a href="#" style="font-size: 13px; margin-right: 12px">Edit</a><a href="#" style="font-size: 13px; color: #b91c1c">Delete</a></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-top: 1px solid #e4e4e7; font-size: 13px; color: #52525b">
+          <span>Page 1 of 1</span>
+          <div style="display: flex; gap: 8px">
+            <button disabled style="height: 34px; border: 1px solid #e4e4e7; border-radius: 8px; background: #fafafa; color: #a1a1aa; padding: 0 12px; font: inherit">Previous</button>
+            <button disabled style="height: 34px; border: 1px solid #e4e4e7; border-radius: 8px; background: #fafafa; color: #a1a1aa; padding: 0 12px; font: inherit">Next</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0f766e","options":["#0f766e","#1d4ed8","#7c3aed","#c2410c"]},"$preview":{"width":1440,"height":1020}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#0f766e';
+    const base = 'display:block;padding:9px 10px;border-radius:7px;font-size:14px;text-decoration:none;color:#3f3f46';
+    const labels = [['Dashboard','Main.dc.html'],['Transactions','Transactions.dc.html'],['Accounts','#'],['Transfers','#'],['Savings goals','#'],['Budgets','#'],['Recurring','#'],['Analytics','#'],['Settings','#']];
+    const nav = labels.map(([label, href], i) => ({ label, href, style: i === 1 ? base + ';background:#f0fdfa;color:' + accent + ';font-weight:600' : base }));
+    const out = '#18181b';
+    return {
+      accent, nav,
+      filters: [
+        { label: 'Search', value: 'Description or note', icon: '⌕' },
+        { label: 'From', value: 'Any date', icon: '▾' },
+        { label: 'To', value: 'Any date', icon: '▾' },
+        { label: 'Type', value: 'All', icon: '▾' },
+        { label: 'Category', value: 'All categories', icon: '▾' },
+      ],
+      rows: [
+        { date: '6 Dec 2026', title: 'Cinema', note: 'Weekend film', cat: 'Entertainment', acc: 'Uzcard', amount: '−90 000', color: out },
+        { date: '6 Dec 2026', title: 'Taxi', note: 'To university', cat: 'Transport', acc: 'Uzcard', amount: '−120 000', color: out },
+        { date: '5 Dec 2026', title: 'Groceries', note: 'Korzinka', cat: 'Food & groceries', acc: 'Uzcard', amount: '−850 000.50', color: out },
+        { date: '3 Dec 2026', title: 'Rent', note: 'December rent', cat: 'Housing & rent', acc: 'Uzcard', amount: '−2 200 000', color: out },
+        { date: '1 Dec 2026', title: 'Salary', note: 'Part-time job', cat: 'Salary', acc: 'Uzcard', amount: '+6 000 000', color: accent },
+        { date: '28 Nov 2026', title: 'Phone bill', note: '', cat: 'Utilities', acc: 'Cash', amount: '−60 000', color: out },
+        { date: '25 Nov 2026', title: 'Books', note: 'Course textbook', cat: 'Education', acc: 'Cash', amount: '−145 000', color: out },
+        { date: '20 Nov 2026', title: 'Gift from family', note: '', cat: 'Gifts', acc: 'Cash', amount: '+500 000', color: accent },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

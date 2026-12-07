@@ -45,7 +45,7 @@ export function CategoryChart({ totals, ...state }: Props) {
               contentStyle={{ background: c.tooltipBg, border: `1px solid ${c.grid}`, borderRadius: 8, fontSize: 12 }}
               cursor={{ fill: c.grid, opacity: 0.4 }}
             />
-            <Bar dataKey="value" name="Expenses" fill={c.income} radius={[0, 3, 3, 0]}>
+            <Bar dataKey="value" name="Expenses" fill={c.expense} radius={[0, 3, 3, 0]}>
               <LabelList dataKey="percent" position="right" formatter={(v) => `${v}%`} fill={c.text} />
             </Bar>
           </BarChart>

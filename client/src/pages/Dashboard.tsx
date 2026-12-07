@@ -5,6 +5,7 @@ import { BudgetUsage } from '@/components/BudgetUsage'
 import { CategoryChart } from '@/components/charts/CategoryChart'
 import { IncomeExpenseChart } from '@/components/charts/IncomeExpenseChart'
 import { GoalProgress } from '@/components/GoalProgress'
+import { buildInsights, Insights } from '@/components/Insights'
 import {
   ButtonLink,
   Card,
@@ -47,6 +48,7 @@ export default function Dashboard() {
 
   const o = overview.data
   const activeGoals = (goals.data ?? []).filter((g) => g.status === 'ACTIVE').slice(0, 3)
+  const insights = buildInsights(o, categories.data, budgets.data, currentMonth())
   const topBudgets = [...(budgets.data ?? [])].sort((a, b) => b.usedPercent - a.usedPercent).slice(0, 4)
 
   return (
@@ -87,6 +89,9 @@ export default function Dashboard() {
           />
         </section>
       ) : null}
+
+      {/* Plain-language facts from the numbers above */}
+      {o && o.accountCount > 0 && <Insights items={insights} />}
 
       {/* Charts */}
       <div className="grid gap-4 lg:grid-cols-2">

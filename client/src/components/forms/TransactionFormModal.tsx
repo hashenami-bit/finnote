@@ -95,7 +95,7 @@ function TransactionForm({ transaction, onClose }: { transaction?: Transaction |
         <legend className="mb-1.5 text-sm font-medium">Type</legend>
         <div className="grid grid-cols-2 gap-2">
           {(['EXPENSE', 'INCOME'] as const).map((t) => (
-            <label key={t} className="flex h-10 cursor-pointer items-center justify-center rounded-md border border-field text-sm font-medium has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text">
+            <label key={t} className="flex h-10 cursor-pointer items-center justify-center rounded-md border border-field text-sm font-medium has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-bg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text">
               <input
                 type="radio"
                 value={t}

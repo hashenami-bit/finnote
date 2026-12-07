@@ -36,5 +36,16 @@ export function PublicOnlyRoute() {
 
 /** Only allow in-app paths, so ?next= cannot send people to another website. */
 export function safeNext(next: string | null): string {
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard'
+  const fallback = '/dashboard'
+  // Backslashes and control characters can trick browsers ("/\\evil.com" acts like "//evil.com")
+  // eslint-disable-next-line no-control-regex -- control characters are exactly what we reject
+  if (!next || !next.startsWith('/') || /[\\\u0000-\u001f]/.test(next)) return fallback
+  try {
+    // Resolve it the same way the browser would and require our own origin
+    const url = new URL(next, window.location.origin)
+    if (url.origin !== window.location.origin) return fallback
+    return url.pathname + url.search + url.hash
+  } catch {
+    return fallback
+  }
 }

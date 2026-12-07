@@ -22,7 +22,10 @@ const queryClient = new QueryClient({
 })
 
 // A 401 on any request means the session ended: clear the user; ProtectedRoute then redirects to /login
-setUnauthorizedHandler(() => queryClient.setQueryData(ME_KEY, null))
+setUnauthorizedHandler(() => {
+  queryClient.clear() // the session ended: forget every cached private record
+  queryClient.setQueryData(ME_KEY, null)
+})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -13,7 +13,10 @@ export function useLogin() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: auth.login,
-    onSuccess: (user) => qc.setQueryData(ME_KEY, user),
+    onSuccess: (user) => {
+      qc.clear() // drop anything cached for a previous user on this browser
+      qc.setQueryData(ME_KEY, user)
+    },
   })
 }
 
@@ -21,7 +24,10 @@ export function useRegister() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: auth.register,
-    onSuccess: (user) => qc.setQueryData(ME_KEY, user),
+    onSuccess: (user) => {
+      qc.clear() // drop anything cached for a previous user on this browser
+      qc.setQueryData(ME_KEY, user)
+    },
   })
 }
 

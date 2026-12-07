@@ -44,7 +44,8 @@ export function safeNext(next: string | null): string {
     // Resolve it the same way the browser would and require our own origin
     const url = new URL(next, window.location.origin)
     if (url.origin !== window.location.origin) return fallback
-    return url.pathname + url.search + url.hash
+    // Normalising can turn "/.//evil.com" into "//evil.com", so collapse repeated leading slashes
+    return '/' + url.pathname.replace(/^\/+/, '') + url.search + url.hash
   } catch {
     return fallback
   }

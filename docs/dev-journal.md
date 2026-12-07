@@ -12,3 +12,11 @@ Add a short entry after each work session **in your own words**: what you did, w
 - Gotcha: TypeScript 7 is out, but the linter doesn't support it yet, so I pinned TS 6.0.
 - Security review: changing the email now requires the current password.
 - AI use: Claude Code (Anthropic) helped plan the architecture and generate the scaffolding. *Note here what you changed or rewrote yourself.*
+
+## 2026-12-07: Phases 2–5
+- Backend API built with 110 automated tests (auth, ownership, money integrity, CSV, analytics, limits).
+- Frontend built: 13 pages, accessible charts with table views, light/dark theme, mobile layout.
+- Production build tested locally. The strict CSP blocked an inline script, so it was moved to a file. Inline styles were removed from the CSP too, after checking that nothing broke.
+- A security audit and a code review found no critical issues. Fixed: CSV memory limit, analytics range limit, session rotation and a 30-day maximum, open redirect, cache leak between users, goal status surprises, resume behaviour, time zone.
+- Decision: expenses may overdraw an account, transfers may not (see decisions D-12).
+- *Your turn:* write what you found hardest to understand, and practise explaining the transfer lock and the session cookie.

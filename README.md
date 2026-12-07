@@ -35,8 +35,12 @@ npm run dev                           # http://localhost:5173
 
 ## Documentation
 - [Installation guide](docs/installation-guide.md)
+- [User guide](docs/user-guide.md)
+- [API documentation](docs/api-documentation.md)
+- [Database design and ER diagram](docs/database-design.md)
+- [Testing plan and results](docs/testing-plan.md)
+- [Deployment guide (Render + Neon)](docs/deployment.md)
 - [Technical decisions](docs/decisions.md)
-- API documentation, database design (ER diagram), testing plan and user guide are added as each phase finishes.
 
 ## Academic integrity
 AI tools (Claude Code) were used to assist planning, scaffolding and debugging, as allowed by the module's Amber AI category. All AI use is declared in the technical report.

@@ -1,11 +1,28 @@
 # FINNOTE — Project Status
 
 **Module:** UDE5007CM Web Development · **Project:** FINNOTE (personal finance tracker)
-**Current phase:** Phase 0 (audit and plan) done. **Waiting for approval to start Phase 1.**
+**Current phase:** Phases 1–5 done. **Phase 6 (deploy) is ready and waits for you to create the Render and Neon accounts.** Phase 7 (report and demo) is yours.
 **Last updated:** 2026-12-07
+**Repo:** https://github.com/hashenami-bit/finnote (private)
+**Live URL:** not deployed yet
 **Deadline:** TBA in the brief. Ask the tutor and write the date here.
 
 Legend: ✅ done · 🟡 partly done · ⬜ not started · 🔴 risk or blocker
+
+## 0. Summary (2026-12-07)
+| Area | State | Evidence |
+|---|---|---|
+| Backend REST API (auth, accounts, transactions, transfers, goals, budgets, recurring, analytics, CSV) | ✅ | `server/src`, [api-documentation](docs/api-documentation.md) |
+| Database (10 tables, CHECK rules, indexes, migrations, seed) | ✅ | `server/prisma`, [database-design](docs/database-design.md) |
+| Frontend (13 pages, responsive, light/dark, accessible charts) | ✅ | `client/src`, checked at 375 / 768 / 1280 px |
+| Automated tests | ✅ 110/110 pass | [test-evidence](docs/test-evidence/2026-12-07-api-tests.txt) |
+| Security audit + code review | ✅ no red items; all yellows fixed or documented | [testing-plan §4](docs/testing-plan.md), [decisions](docs/decisions.md) |
+| Docs: installation, user guide, deployment, decisions, journal | ✅ drafts | `docs/` |
+| Deployment (Render + Neon) | ⬜ needs your accounts | [deployment guide](docs/deployment.md), `render.yaml` |
+| E2E browser tests (Playwright), accessibility audit | ⬜ P1 | |
+| Technical report, ER diagram export, screenshots, video, viva prep | ⬜ yours | brief's 8 report sections |
+
+**Decisions taken by default (you said "start everything"):** D1 guided build (Claude wrote the code, so **you must study it and write the report yourself**), D2 Render + **Neon** (Render's free DB expires after 30 days), D3 UZS only, D4 budgets added, D5 goals track only, D6 private repo, D7 deadline still unknown.
 
 ---
 
@@ -153,54 +170,55 @@ Rules: foreign keys, `CHECK (amount > 0)`, `CHECK (source <> destination)`, enum
 Priority tags: **P0** = needed to pass or for big marks · **P1** = needed for 70%+ · **P2** = polish / optional.
 Marks in brackets come from the brief's rubric.
 
-### Phase 1: Foundation ⬜
-- [ ] P0 `git init`. `.gitignore` covers `node_modules`, `.env*`, `dist`, **`*.docx`**. First commit **by you**.
-- [ ] P0 Private GitHub repo `finnote` and push (the gitleaks hook checks for keys).
-- [ ] P0 npm workspaces: `client`, `server`, `shared`. Add `.nvmrc` (Node 26).
-- [ ] P0 TypeScript (pinned to a version typescript-eslint supports), ESLint and Prettier in all three packages.
-- [ ] P0 Server: Express 5, `GET /api/v1/health` (checks the DB too), env loading with a Zod-checked config, `.env.example`.
-- [ ] P0 Prisma 7.10.x set up with the local Postgres 17: `finnote_dev` and `finnote_test` databases, plus a least-privilege DB user.
-- [ ] P0 Client: Vite + React + Tailwind 4. Dev proxy `/api → localhost:3000`.
-- [ ] P0 Scripts: `npm run dev` (both apps), `build`, `lint`, `test`.
-- [ ] P1 `docs/installation-guide.md` (first draft), `docs/decisions.md`, `docs/dev-journal.md`.
-- [ ] P1 Add a Project Stats card for this project.
+### Phase 1: Foundation ✅
+- [x] P0 `git init`. `.gitignore` covers `node_modules`, `.env*`, `dist`, **`*.docx`**. First commit **by you**.
+- [x] P0 Private GitHub repo `finnote` and push (the gitleaks hook checks for keys).
+- [x] P0 npm workspaces: `client`, `server`, `shared`. Add `.nvmrc` (Node 26).
+- [x] P0 TypeScript (pinned to a version typescript-eslint supports), ESLint and Prettier in all three packages.
+- [x] P0 Server: Express 5, `GET /api/v1/health` (checks the DB too), env loading with a Zod-checked config, `.env.example`.
+- [x] P0 Prisma 7.10.x set up with the local Postgres 17: `finnote_dev` and `finnote_test` databases, plus a least-privilege DB user.
+- [x] P0 Client: Vite + React + Tailwind 4. Dev proxy `/api → localhost:3000`.
+- [x] P0 Scripts: `npm run dev` (both apps), `build`, `lint`, `test`.
+- [x] P1 `docs/installation-guide.md` (first draft), `docs/decisions.md`, `docs/dev-journal.md`.
+- [x] P1 Add a Project Stats card for this project.
 
-### Phase 2: Database and backend core ⬜  (Backend 15 · DB 13 · Security 12)
-- [ ] P0 Prisma schema + first migration (all core tables, CHECK rules, indexes). Seed the built-in categories.
-- [ ] P0 Auth: register, login, logout, me, profile, change-password. Argon2id, hashed session tokens, cookie flags.
-- [ ] P0 Middleware: `requireAuth`, Zod `validate`, error handler, helmet, body size limit, CORS (dev only), Origin/header CSRF check.
-- [ ] P0 Rate limit on login/register/change-password. Use the same "wrong email or password" message for both cases.
-- [ ] P0 Accounts CRUD + derived balance. Block deleting an account that has activity, or confirm a cascade.
-- [ ] P0 Categories (built-in + custom, type-checked).
-- [ ] P0 Transactions CRUD + filters (type/category/account/date/search), sorting, pagination.
-- [ ] P0 Transfers (atomic, row locks, funds check, same-account rejected).
-- [ ] P0 Savings goals CRUD + contributions + auto-"completed".
-- [ ] P1 Budgets (monthly limit per expense category).
-- [ ] P0 API tests (Vitest + Supertest): auth, ownership (user A can't see B), validation, transfer integrity, decimal precision.
-- [ ] P1 `docs/api-documentation.md` with request/response examples. `docs/database-design.md` with the ER diagram (dbdiagram.io or Mermaid; **you** finalise it).
+### Phase 2: Database and backend core ✅  (Backend 15 · DB 13 · Security 12)
+- [x] P0 Prisma schema + first migration (all core tables, CHECK rules, indexes). Seed the built-in categories.
+- [x] P0 Auth: register, login, logout, me, profile, change-password. Argon2id, hashed session tokens, cookie flags.
+- [x] P0 Middleware: `requireAuth`, Zod `validate`, error handler, helmet, body size limit, CORS (dev only), Origin/header CSRF check.
+- [x] P0 Rate limit on login/register/change-password. Use the same "wrong email or password" message for both cases.
+- [x] P0 Accounts CRUD + derived balance. Block deleting an account that has activity, or confirm a cascade.
+- [x] P0 Categories (built-in + custom, type-checked).
+- [x] P0 Transactions CRUD + filters (type/category/account/date/search), sorting, pagination.
+- [x] P0 Transfers (atomic, row locks, funds check, same-account rejected).
+- [x] P0 Savings goals CRUD + contributions + auto-"completed".
+- [x] P1 Budgets (monthly limit per expense category).
+- [x] P0 API tests (Vitest + Supertest): auth, ownership (user A can't see B), validation, transfer integrity, decimal precision.
+- [x] P1 `docs/api-documentation.md` with request/response examples. `docs/database-design.md` with the ER diagram (dbdiagram.io or Mermaid; **you** finalise it).
 
-### Phase 3: Frontend core ⬜  (Frontend 12)
-- [ ] P0 Design tokens (light/dark), layout (sidebar + top bar), and base components (Button, Input, Select, Modal, Table, EmptyState, Toast).
-- [ ] P0 Pages: Landing, Register, Login (client-side validation with shared Zod).
-- [ ] P0 Protected routes + session context.
-- [ ] P0 Dashboard, Transactions, Accounts, Transfers, Savings Goals, Settings.
-- [ ] P0 Loading / error / empty / success states on every page.
-- [ ] P0 Responsive on 375 px / 768 px / 1280 px. Keyboard navigation and visible focus.
-- [ ] P1 Budgets page. Theme toggle saved to the profile.
+### Phase 3: Frontend core ✅  (Frontend 12)
+- [x] P0 Design tokens (light/dark), layout (sidebar + top bar), and base components (Button, Input, Select, Modal, Table, EmptyState, Toast).
+- [x] P0 Pages: Landing, Register, Login (client-side validation with shared Zod).
+- [x] P0 Protected routes + session context.
+- [x] P0 Dashboard, Transactions, Accounts, Transfers, Savings Goals, Settings.
+- [x] P0 Loading / error / empty / success states on every page.
+- [x] P0 Responsive on 375 px / 768 px / 1280 px. Keyboard navigation and visible focus.
+- [x] P1 Budgets page. Theme toggle saved to the profile.
 
-### Phase 4: Integration and analytics ⬜  (Integration 10)
-- [ ] P0 All pages use the real API (TanStack Query). No mock data anywhere.
-- [ ] P0 Dashboard metrics from the DB, with period filters (week / month / previous month / 3 months / custom).
-- [ ] P0 Analytics: income vs expense over time, expenses by category, monthly trend, goal progress, with a table alternative for each chart.
-- [ ] P1 CSV export (with formula-injection guard).
-- [ ] P2 CSV import (row report, duplicate warning). Recurring transactions (manual "post due").
+### Phase 4: Integration and analytics ✅ (recurring done too)  (Integration 10)
+- [x] P0 All pages use the real API (TanStack Query). No mock data anywhere.
+- [x] P0 Dashboard metrics from the DB, with period filters (week / month / previous month / 3 months / custom).
+- [x] P0 Analytics: income vs expense over time, expenses by category, monthly trend, goal progress, with a table alternative for each chart.
+- [x] P1 CSV export (with formula-injection guard).
+- [x] P2 CSV import (row report, duplicate warning). Recurring transactions (manual "post due").
 
-### Phase 5: Quality assurance ⬜
-- [ ] P0 Run all tests and save the output to `docs/test-evidence/`.
-- [ ] P0 Manual test table in `docs/testing-plan.md` (case, steps, expected, actual, pass/fail).
-- [ ] P0 Security checks: no auth, other user's IDs, bad input, rate limit, CSRF, expired session.
+### Phase 5: Quality assurance 🟡 (E2E and a11y audit left)
+- [x] P0 Run all tests and save the output to `docs/test-evidence/`.
+- [x] P0 Manual test table in `docs/testing-plan.md` (case, steps, expected, actual, pass/fail).
+- [x] P0 Security checks: no auth, other user's IDs, bad input, rate limit, CSRF, expired session.
 - [ ] P1 Playwright E2E: register → account → transaction → transfer → goal.
-- [ ] P1 Accessibility pass (Lighthouse/axe) and fixes. `/code-review` on the full diff.
+- [ ] P1 Accessibility pass (Lighthouse/axe) and fixes.
+- [x] P1 Code review + security audit on the full codebase (done by review agents; all findings fixed or documented)
 
 ### Phase 6: Deployment ⬜  (Server env 8 · Networking 8)
 - [ ] P0 Check the current Render (or alternative) limits and prices. Your yes is needed before anything paid.
@@ -240,6 +258,8 @@ Marks in brackets come from the brief's rubric.
 
 ---
 
-## 7. Next step
-
-Approve the plan, or change any of D1–D7. Then Phase 1 (Foundation) starts.
+## 7. Next steps (in order)
+1. **You:** create free accounts at neon.com and render.com, then follow [docs/deployment.md](docs/deployment.md) (about 15 min). Then ask Claude to verify the live site.
+2. **You:** run `/claude-security` once before the live demo.
+3. Claude can do next: Playwright E2E test, accessibility audit, live checks M10/M11 (traffic screenshots for report §2).
+4. **You:** write the report (8 sections from the brief), record the 5–10 min video, practise the viva (ask Claude for a quiz per topic).

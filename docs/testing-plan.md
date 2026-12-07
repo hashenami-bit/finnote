@@ -14,7 +14,7 @@ Status keys: **Pass** · **Fail** · **Not run yet**
 
 The test database is migrated and seeded before the run. User data is wiped between test files. The tests refuse to run if the database name does not contain "test".
 
-## 2. Automated API tests: 98 passed, 0 failed (2026-12-07)
+## 2. Automated API tests: 110 passed, 0 failed (2026-12-07, last run after the review fixes)
 Evidence: [test-evidence/2026-12-07-api-tests.txt](test-evidence/2026-12-07-api-tests.txt) (full verbose output). Re-run with `npm test`.
 
 | File | Tests | Main cases |
@@ -28,6 +28,8 @@ Evidence: [test-evidence/2026-12-07-api-tests.txt](test-evidence/2026-12-07-api-
 | recurring | 7 | run creates missing items once (**idempotent**), end date, inactive rules, month-end does not drift (Jan 31 → Feb 28 → Mar 31), 100-item cap |
 | csv | 11 | formula-injection guard, RFC 4180 parsing, import report (accepted/rejected/duplicates), re-import creates no duplicates, header/size/row limits, never matches another user's account names |
 | analytics | 12 | exact overview numbers on a known dataset, savings rate, day vs month buckets (62/63-day boundary), category %, trends zero-filled, account activity, per-user isolation |
+| hardening | 8 | session token replaced after a password or email change (an old stolen cookie stops working), sessions end 30 days after login, a CSV of only line breaks is stopped early, analytics range limit, page cap, 50-account and 50-rule caps |
+| review-fixes | 4 | a goal the user marked complete stays complete after a name edit, explicit "make active" is kept, raising the target re-opens a goal, resuming a paused rule skips missed dates |
 
 ## 3. Manual tests
 | # | Test | Steps | Expected | Result | Date / evidence |
@@ -55,6 +57,16 @@ Evidence: [test-evidence/2026-12-07-api-tests.txt](test-evidence/2026-12-07-api-
 | 2026-12-07 | Transfer form kept an old server error after a new validation error | Frontend agent self-review | Clear the server error on an invalid submit |
 | 2026-12-07 | A PATCH without `description` would have erased it (`optionalText` turns "missing" into null) | Backend tests | `parsePatch()` keeps only the fields actually sent |
 | 2026-12-07 | Email could be changed without re-entering the password | Automated security review | `currentPassword` is required to change the email, and other sessions are signed out |
+| 2026-12-07 | `?next=` login redirect could point to another site (`/\evil.com`, `/.//evil.com`) | Automated security review | Resolve against our origin, reject backslashes and control characters, collapse leading slashes |
+| 2026-12-07 | Logging in as a second user could briefly show the first user's cached data | Automated security review | Clear the query cache on login, register and 401 |
+| 2026-12-07 | A CSV made of 1 million blank lines could use about 100 MB of memory | Security audit agent | Parser stops after 1,101 lines (test added) |
+| 2026-12-07 | Huge analytics ranges (year 0001 to 9999) | Security audit agent | Range of 10 years or less, dates 1900–2100 (test added) |
+| 2026-12-07 | Session never expired while in use; token kept after password change | Security audit agent | 30-day absolute limit; token replaced (tests added) |
+| 2026-12-07 | A goal the user marked complete was silently re-opened on a name edit | Code review agent | Status the user sets is kept (tests added) |
+| 2026-12-07 | Resuming a paused recurring rule posted all missed months | Code review agent | Resume skips missed dates (test added) |
+| 2026-12-07 | Server "today" was UTC, not Tashkent time | Code review agent | `TZ=Asia/Tashkent` in `render.yaml` |
+| 2026-12-07 | Empty list after deleting the last row on the last page | Code review agent | Page number is clamped |
+| 2026-12-07 | "Over budget by 0" when spent = limit | Code review agent | Shows "Limit reached" |
 
 ## 5. Known limitations
 - No end-to-end browser test suite yet (Playwright planned).

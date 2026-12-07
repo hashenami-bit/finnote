@@ -33,8 +33,9 @@ const emailOf = (req: { body?: { email?: unknown } }) => {
 /**
  * Login, per email address, in two layers (failed attempts only, 15-minute window):
  * - 10 per email from the same IP (normal guessing protection);
- * - 100 per email from all IPs together (slows guessing spread over many IPs, but is high
- *   enough that a stranger cannot easily lock the real owner out).
+ * - 20 per email from all IPs together (slows guessing spread over many IPs).
+ * Trade-off (docs/decisions.md D-17): a stranger who knows an email can block logins to it for
+ * up to 15 minutes. A CAPTCHA or progressive delays would avoid that but are out of scope.
  * The same 429 answer is used for every email, so it does not reveal which accounts exist.
  */
 export const loginEmailIpLimiter = rateLimit({
@@ -50,7 +51,7 @@ export const loginEmailIpLimiter = rateLimit({
 
 export const loginEmailLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 100,
+  limit: 20,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   skipSuccessfulRequests: true,

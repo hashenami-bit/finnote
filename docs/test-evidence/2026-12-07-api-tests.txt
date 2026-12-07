@@ -3,108 +3,120 @@
 
  ✓ tests/csv.test.ts > csv helpers > guards formula starters and quotes special cells 1ms
  ✓ tests/csv.test.ts > csv helpers > parses RFC 4180: quotes, escaped quotes, embedded newlines, CRLF, BOM, last line without newline 1ms
- ✓ tests/csv.test.ts > CSV export > downloads CSV with the right headers, header row and filters 52ms
- ✓ tests/csv.test.ts > CSV export > guards against CSV formula injection 34ms
+ ✓ tests/csv.test.ts > CSV export > downloads CSV with the right headers, header row and filters 30ms
+ ✓ tests/csv.test.ts > CSV export > guards against CSV formula injection 29ms
  ✓ tests/csv.test.ts > CSV export > requires login 1ms
- ✓ tests/csv.test.ts > CSV import > imports valid rows and reports rejected rows and duplicates 30ms
- ✓ tests/csv.test.ts > CSV import > skips rows that already exist in the database (importing the same file twice) 9ms
- ✓ tests/csv.test.ts > CSV import > round-trips an export (including guarded cells) without creating duplicates 5ms
- ✓ tests/csv.test.ts > CSV import > rejects a wrong header, empty body, wrong content type and too many rows with 400 8ms
- ✓ tests/csv.test.ts > CSV import > accepts exactly 1000 rows 180ms
- ✓ tests/csv.test.ts > CSV import > never uses another user's account names 22ms
- ✓ tests/transfers.test.ts > transfers > moves money atomically: source down, destination up, total unchanged 41ms
- ✓ tests/transfers.test.ts > transfers > rejects the same account (400) and bad amounts (400) 15ms
- ✓ tests/transfers.test.ts > transfers > rejects insufficient funds with 422 and changes nothing 38ms
- ✓ tests/transfers.test.ts > transfers > expenses reduce what can be transferred 31ms
- ✓ tests/transfers.test.ts > transfers > concurrent transfers cannot overdraw the source account 36ms
- ✓ tests/transfers.test.ts > transfers > opposite concurrent transfers do not deadlock 30ms
- ✓ tests/transfers.test.ts > transfers > lists with pagination and an account filter 17ms
- ✓ tests/transfers.test.ts > transfers > deleting a transfer restores both balances; blocked if destination already spent it 29ms
+ ✓ tests/csv.test.ts > CSV import > imports valid rows and reports rejected rows and duplicates 17ms
+ ✓ tests/csv.test.ts > CSV import > skips rows that already exist in the database (importing the same file twice) 5ms
+ ✓ tests/csv.test.ts > CSV import > round-trips an export (including guarded cells) without creating duplicates 4ms
+ ✓ tests/csv.test.ts > CSV import > rejects a wrong header, empty body, wrong content type and too many rows with 400 7ms
+ ✓ tests/csv.test.ts > CSV import > accepts exactly 1000 rows 161ms
+ ✓ tests/csv.test.ts > CSV import > never uses another user's account names 23ms
+ ✓ tests/transfers.test.ts > transfers > moves money atomically: source down, destination up, total unchanged 39ms
+ ✓ tests/transfers.test.ts > transfers > rejects the same account (400) and bad amounts (400) 18ms
+ ✓ tests/transfers.test.ts > transfers > rejects insufficient funds with 422 and changes nothing 33ms
+ ✓ tests/transfers.test.ts > transfers > expenses reduce what can be transferred 20ms
+ ✓ tests/transfers.test.ts > transfers > concurrent transfers cannot overdraw the source account 31ms
+ ✓ tests/transfers.test.ts > transfers > opposite concurrent transfers do not deadlock 39ms
+ ✓ tests/transfers.test.ts > transfers > lists with pagination and an account filter 21ms
+ ✓ tests/transfers.test.ts > transfers > deleting a transfer restores both balances; blocked if destination already spent it 30ms
  ✓ tests/transfers.test.ts > transfers > an account with transfers cannot be deleted (409) 11ms
- ✓ tests/transfers.test.ts > transfers > transfers are not income or expense in the overview 68ms
- ✓ tests/recurring.test.ts > recurring transactions > creates a rule whose next execution is the start date 11ms
- ✓ tests/recurring.test.ts > recurring transactions > run creates the missing monthly transactions, advances the date, and is idempotent 50ms
- ✓ tests/recurring.test.ts > recurring transactions > a reset next date plus run again still does not duplicate (database unique key) 24ms
- ✓ tests/recurring.test.ts > recurring transactions > respects the end date, inactive rules and other users 42ms
- ✓ tests/recurring.test.ts > recurring transactions > month-end rules do not drift (Jan 31 -> Feb 28 -> Mar 31) 11ms
- ✓ tests/recurring.test.ts > recurring transactions > caps one run at 100 occurrences per rule 56ms
- ✓ tests/recurring.test.ts > recurring transactions > updates and deletes (generated transactions are kept) 21ms
- ✓ tests/goals.test.ts > savings goals > creates a goal with 0 saved and validates input 29ms
- ✓ tests/goals.test.ts > savings goals > contributions add up exactly and progress is calculated 27ms
- ✓ tests/goals.test.ts > savings goals > completes automatically when saved reaches the target 12ms
- ✓ tests/goals.test.ts > savings goals > goes back to ACTIVE when a contribution is deleted 15ms
- ✓ tests/goals.test.ts > savings goals > returns contributions newest first on GET /:id, and none in the list 23ms
- ✓ tests/goals.test.ts > savings goals > rejects contributions to an archived goal (422) but allows them after re-activating 14ms
- ✓ tests/goals.test.ts > savings goals > changing the target re-evaluates the status; description survives a PATCH 12ms
- ✓ tests/goals.test.ts > savings goals > concurrent contributions never lose the completed status 33ms
- ✓ tests/goals.test.ts > savings goals > deleting a goal removes its contributions; unknown contribution id gives 404 16ms
+ ✓ tests/transfers.test.ts > transfers > transfers are not income or expense in the overview 45ms
  ✓ tests/transactions.test.ts > validation > rejects zero amount with 400 4ms
- ✓ tests/transactions.test.ts > validation > rejects negative amount with 400 3ms
+ ✓ tests/transactions.test.ts > validation > rejects negative amount with 400 2ms
  ✓ tests/transactions.test.ts > validation > rejects three decimals with 400 2ms
  ✓ tests/transactions.test.ts > validation > rejects not a number with 400 2ms
- ✓ tests/transactions.test.ts > validation > rejects too big with 400 2ms
- ✓ tests/transactions.test.ts > validation > rejects bad date with 400 2ms
- ✓ tests/transactions.test.ts > validation > rejects date in wrong format with 400 3ms
- ✓ tests/transactions.test.ts > validation > rejects empty title with 400 3ms
+ ✓ tests/transactions.test.ts > validation > rejects too big with 400 1ms
+ ✓ tests/transactions.test.ts > validation > rejects bad date with 400 1ms
+ ✓ tests/transactions.test.ts > validation > rejects date in wrong format with 400 2ms
+ ✓ tests/transactions.test.ts > validation > rejects empty title with 400 2ms
  ✓ tests/transactions.test.ts > validation > rejects bad type with 400 2ms
- ✓ tests/transactions.test.ts > validation > rejects bad account id with 400 2ms
- ✓ tests/transactions.test.ts > validation > rejects a category of the wrong type with details path categoryId 10ms
+ ✓ tests/transactions.test.ts > validation > rejects bad account id with 400 1ms
+ ✓ tests/transactions.test.ts > validation > rejects a category of the wrong type with details path categoryId 9ms
  ✓ tests/transactions.test.ts > validation > rejects malformed JSON with 400 2ms
- ✓ tests/transactions.test.ts > validation > PATCH with an empty body is rejected 9ms
- ✓ tests/transactions.test.ts > balances follow create, edit and delete > create, edit amount, change type, delete 58ms
+ ✓ tests/transactions.test.ts > validation > PATCH with an empty body is rejected 8ms
+ ✓ tests/transactions.test.ts > balances follow create, edit and delete > create, edit amount, change type, delete 38ms
  ✓ tests/transactions.test.ts > balances follow create, edit and delete > moving a transaction to another account moves its effect 19ms
- ✓ tests/transactions.test.ts > balances follow create, edit and delete > PATCH re-validates the new combination (type change with an old category) 14ms
- ✓ tests/transactions.test.ts > balances follow create, edit and delete > PATCH does not wipe the description when it is not sent 15ms
- ✓ tests/transactions.test.ts > decimal precision > 0.1 + 0.2 is exactly 0.30 25ms
- ✓ tests/transactions.test.ts > decimal precision > many small amounts add up exactly 35ms
- ✓ tests/transactions.test.ts > list, filters and pagination > filters by type, search (case-insensitive, title and description) and dates 21ms
+ ✓ tests/transactions.test.ts > balances follow create, edit and delete > PATCH re-validates the new combination (type change with an old category) 16ms
+ ✓ tests/transactions.test.ts > balances follow create, edit and delete > PATCH does not wipe the description when it is not sent 10ms
+ ✓ tests/transactions.test.ts > decimal precision > 0.1 + 0.2 is exactly 0.30 9ms
+ ✓ tests/transactions.test.ts > decimal precision > many small amounts add up exactly 36ms
+ ✓ tests/transactions.test.ts > list, filters and pagination > filters by type, search (case-insensitive, title and description) and dates 14ms
  ✓ tests/transactions.test.ts > list, filters and pagination > paginates and sorts 3ms
  ✓ tests/transactions.test.ts > list, filters and pagination > rejects a bad pageSize and an inverted date range 2ms
- ✓ tests/transactions.test.ts > accounts and categories rules > cannot delete an account that has transactions (409), can delete an empty one 12ms
+ ✓ tests/transactions.test.ts > accounts and categories rules > cannot delete an account that has transactions (409), can delete an empty one 23ms
  ✓ tests/transactions.test.ts > accounts and categories rules > rejects duplicate account names (409) and negative opening balance (400) 5ms
- ✓ tests/transactions.test.ts > accounts and categories rules > built-in categories cannot be deleted (403); own ones can, and transactions keep their data 15ms
- ✓ tests/transactions.test.ts > accounts and categories rules > lists built-in categories with isDefault and filters by type 4ms
- ✓ tests/analytics.test.ts > analytics overview > has exact numbers on a known dataset 9ms
- ✓ tests/analytics.test.ts > analytics overview > savingsRate is null when there is no income and balance ignores the date range 4ms
- ✓ tests/analytics.test.ts > analytics overview > validates the date range 5ms
- ✓ tests/analytics.test.ts > analytics overview > only counts the logged-in user 20ms
- ✓ tests/analytics.test.ts > income-expenses series > uses day buckets for short ranges and fills empty days with 0.00 20ms
- ✓ tests/analytics.test.ts > income-expenses series > uses month buckets for ranges longer than 62 days 2ms
- ✓ tests/analytics.test.ts > income-expenses series > switches at 62 days (62 = days, 63 = months) 4ms
- ✓ tests/analytics.test.ts > category breakdown > sorts descending, names uncategorized and gives percentages 3ms
- ✓ tests/analytics.test.ts > category breakdown > supports type=INCOME and rejects an unknown type 3ms
- ✓ tests/analytics.test.ts > trends > returns the last N calendar months including the current one, zero-filled 39ms
- ✓ tests/analytics.test.ts > trends > defaults to 6 months and validates 1..24 9ms
- ✓ tests/analytics.test.ts > account activity > shows per-account totals, transfers and the current balance 2ms
+ ✓ tests/transactions.test.ts > accounts and categories rules > built-in categories cannot be deleted (403); own ones can, and transactions keep their data 13ms
+ ✓ tests/transactions.test.ts > accounts and categories rules > lists built-in categories with isDefault and filters by type 3ms
+ ✓ tests/hardening.test.ts > session hardening > changing the password replaces the current session token too 107ms
+ ✓ tests/hardening.test.ts > session hardening > changing the email needs the current password and rotates the session 35ms
+ ✓ tests/hardening.test.ts > session hardening > ends a session 30 days after login even if it was used recently 17ms
+ ✓ tests/hardening.test.ts > resource limits > stops parsing a CSV that is only line breaks (no memory blow-up) 16ms
+ ✓ tests/hardening.test.ts > resource limits > rejects analytics ranges longer than 10 years and dates outside 1900-2100 23ms
+ ✓ tests/hardening.test.ts > resource limits > caps the page number 23ms
+ ✓ tests/hardening.test.ts > resource limits > allows at most 50 accounts per user 31ms
+ ✓ tests/hardening.test.ts > resource limits > allows at most 50 recurring rules per user 36ms
+ ✓ tests/recurring.test.ts > recurring transactions > creates a rule whose next execution is the start date 11ms
+ ✓ tests/recurring.test.ts > recurring transactions > run creates the missing monthly transactions, advances the date, and is idempotent 35ms
+ ✓ tests/recurring.test.ts > recurring transactions > a reset next date plus run again still does not duplicate (database unique key) 23ms
+ ✓ tests/recurring.test.ts > recurring transactions > respects the end date, inactive rules and other users 44ms
+ ✓ tests/recurring.test.ts > recurring transactions > month-end rules do not drift (Jan 31 -> Feb 28 -> Mar 31) 12ms
+ ✓ tests/recurring.test.ts > recurring transactions > caps one run at 100 occurrences per rule 45ms
+ ✓ tests/recurring.test.ts > recurring transactions > updates and deletes (generated transactions are kept) 18ms
  ✓ tests/auth.test.ts > auth > registers a user, logs them in (cookie) and returns the profile on /me 54ms
- ✓ tests/auth.test.ts > auth > rejects a duplicate email with 409 4ms
+ ✓ tests/auth.test.ts > auth > rejects a duplicate email with 409 2ms
  ✓ tests/auth.test.ts > auth > rejects weak passwords with 400 and field details 2ms
  ✓ tests/auth.test.ts > auth > wrong password and unknown email give 401 with the SAME message 45ms
- ✓ tests/auth.test.ts > auth > logs in with the right password 18ms
- ✓ tests/auth.test.ts > auth > logout invalidates the session on the server (old cookie stops working) 16ms
- ✓ tests/auth.test.ts > auth > changes the password: old one stops working, new one works 84ms
+ ✓ tests/auth.test.ts > auth > logs in with the right password 15ms
+ ✓ tests/auth.test.ts > auth > logout invalidates the session on the server (old cookie stops working) 17ms
+ ✓ tests/auth.test.ts > auth > changes the password: old one stops working, new one works 95ms
  ✓ tests/auth.test.ts > auth > blocks state-changing requests without the CSRF header (403) 1ms
  ✓ tests/auth.test.ts > auth > blocks a foreign Origin (403) 1ms
  ✓ tests/auth.test.ts > auth > returns 401 for every protected route without a session 5ms
  ✓ tests/auth.test.ts > auth > returns 401 for an expired session 18ms
- ✓ tests/ownership.test.ts > ownership: user B cannot see or change user A data (always 404) > accounts 17ms
- ✓ tests/ownership.test.ts > ownership: user B cannot see or change user A data (always 404) > transactions 16ms
- ✓ tests/ownership.test.ts > ownership: user B cannot see or change user A data (always 404) > goals and contributions 16ms
- ✓ tests/ownership.test.ts > ownership: user B cannot see or change user A data (always 404) > transfers 8ms
- ✓ tests/ownership.test.ts > ownership: user B cannot see or change user A data (always 404) > recurring rules and budgets 8ms
+ ✓ tests/analytics.test.ts > analytics overview > has exact numbers on a known dataset 10ms
+ ✓ tests/analytics.test.ts > analytics overview > savingsRate is null when there is no income and balance ignores the date range 7ms
+ ✓ tests/analytics.test.ts > analytics overview > validates the date range 4ms
+ ✓ tests/analytics.test.ts > analytics overview > only counts the logged-in user 20ms
+ ✓ tests/analytics.test.ts > income-expenses series > uses day buckets for short ranges and fills empty days with 0.00 9ms
+ ✓ tests/analytics.test.ts > income-expenses series > uses month buckets for ranges longer than 62 days 3ms
+ ✓ tests/analytics.test.ts > income-expenses series > switches at 62 days (62 = days, 63 = months) 4ms
+ ✓ tests/analytics.test.ts > category breakdown > sorts descending, names uncategorized and gives percentages 3ms
+ ✓ tests/analytics.test.ts > category breakdown > supports type=INCOME and rejects an unknown type 4ms
+ ✓ tests/analytics.test.ts > trends > returns the last N calendar months including the current one, zero-filled 32ms
+ ✓ tests/analytics.test.ts > trends > defaults to 6 months and validates 1..24 8ms
+ ✓ tests/analytics.test.ts > account activity > shows per-account totals, transfers and the current balance 2ms
+ ✓ tests/goals.test.ts > savings goals > creates a goal with 0 saved and validates input 13ms
+ ✓ tests/goals.test.ts > savings goals > contributions add up exactly and progress is calculated 21ms
+ ✓ tests/goals.test.ts > savings goals > completes automatically when saved reaches the target 13ms
+ ✓ tests/goals.test.ts > savings goals > goes back to ACTIVE when a contribution is deleted 14ms
+ ✓ tests/goals.test.ts > savings goals > returns contributions newest first on GET /:id, and none in the list 20ms
+ ✓ tests/goals.test.ts > savings goals > rejects contributions to an archived goal (422) but allows them after re-activating 14ms
+ ✓ tests/goals.test.ts > savings goals > changing the target re-evaluates the status; description survives a PATCH 12ms
+ ✓ tests/goals.test.ts > savings goals > concurrent contributions never lose the completed status 14ms
+ ✓ tests/goals.test.ts > savings goals > deleting a goal removes its contributions; unknown contribution id gives 404 11ms
+ ✓ tests/ownership.test.ts > ownership: user B cannot see or change user A data (always 404) > accounts 14ms
+ ✓ tests/ownership.test.ts > ownership: user B cannot see or change user A data (always 404) > transactions 11ms
+ ✓ tests/ownership.test.ts > ownership: user B cannot see or change user A data (always 404) > goals and contributions 9ms
+ ✓ tests/ownership.test.ts > ownership: user B cannot see or change user A data (always 404) > transfers 6ms
+ ✓ tests/ownership.test.ts > ownership: user B cannot see or change user A data (always 404) > recurring rules and budgets 7ms
  ✓ tests/ownership.test.ts > ownership: user B cannot see or change user A data (always 404) > categories: B cannot see or delete A custom category 3ms
- ✓ tests/ownership.test.ts > ownership: user B cannot see or change user A data (always 404) > B cannot use A's account or category when creating records 13ms
+ ✓ tests/ownership.test.ts > ownership: user B cannot see or change user A data (always 404) > B cannot use A's account or category when creating records 12ms
  ✓ tests/ownership.test.ts > ownership: user B cannot see or change user A data (always 404) > malformed ids give 404, not a server error 1ms
- ✓ tests/budgets.test.ts > budgets > spent counts only expenses of that category in that month 69ms
- ✓ tests/budgets.test.ts > budgets > shows negative remaining when over budget and caps the percent at 999 20ms
- ✓ tests/budgets.test.ts > budgets > rejects duplicates (409), income categories (400) and bad months (400) 7ms
- ✓ tests/budgets.test.ts > budgets > updates the limit and deletes 11ms
+ ✓ tests/review-fixes.test.ts > goal status follows the user, not surprises > a goal marked complete by hand stays complete when only its name is edited 74ms
+ ✓ tests/review-fixes.test.ts > goal status follows the user, not surprises > an explicit "make active" is kept even when the target is reached 29ms
+ ✓ tests/review-fixes.test.ts > goal status follows the user, not surprises > raising the target re-opens a goal that was completed by its savings 28ms
+ ✓ tests/review-fixes.test.ts > resuming a paused recurring rule > skips the dates missed while paused 41ms
+ ✓ tests/budgets.test.ts > budgets > spent counts only expenses of that category in that month 51ms
+ ✓ tests/budgets.test.ts > budgets > shows negative remaining when over budget and caps the percent at 999 13ms
+ ✓ tests/budgets.test.ts > budgets > rejects duplicates (409), income categories (400) and bad months (400) 8ms
+ ✓ tests/budgets.test.ts > budgets > updates the limit and deletes 10ms
 
- Test Files  9 passed (9)
-      Tests  98 passed (98)
-   Start at  11:50:20
-   Duration  7.67s (tests 71%, import 26%, transform 2%, setup 1%)
+ Test Files  11 passed (11)
+      Tests  110 passed (110)
+   Start at  12:00:20
+   Duration  8.78s (tests 66%, import 28%, transform 5%, setup 1%)
 
-    Isolate  9 workers spawned · ~139ms startup each (spawn + environment, per file)
-             at least ~1.11s faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  11 workers spawned · ~134ms startup each (spawn + environment, per file)
+             at least ~1.34s faster with isolate: false — reuses workers across files instead of one per file
 

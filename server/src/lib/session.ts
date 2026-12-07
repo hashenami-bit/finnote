@@ -11,6 +11,8 @@ export const SESSION_COOKIE = isProduction ? '__Host-finnote_session' : 'finnote
 const SESSION_MS = env.SESSION_DAYS * 24 * 60 * 60 * 1000
 /** Extend a session at most once per hour, so not every request writes to the database. */
 const ROLL_AFTER_MS = 60 * 60 * 1000
+/** Hard limit: even an active session ends 30 days after login. */
+const ABSOLUTE_MS = 30 * 24 * 60 * 60 * 1000
 
 /** The database stores only this keyed hash, so a leaked sessions table cannot be used to log in. */
 export function hashToken(token: string): string {
@@ -30,7 +32,8 @@ export async function findSession(token: string) {
     include: { user: true },
   })
   if (!session) return null
-  if (session.expiresAt.getTime() <= Date.now()) {
+  const tooOld = Date.now() - session.createdAt.getTime() > ABSOLUTE_MS
+  if (session.expiresAt.getTime() <= Date.now() || tooOld) {
     await prisma.session.delete({ where: { id: session.id } }).catch(() => undefined)
     return null
   }
@@ -43,6 +46,12 @@ export async function findSession(token: string) {
     session.expiresAt = expiresAt
   }
   return session
+}
+
+/** Ends every session of the user and starts a fresh one (used after password/email changes). */
+export async function rotateSessions(userId: string): Promise<{ token: string; expiresAt: Date }> {
+  await prisma.session.deleteMany({ where: { userId } })
+  return createSession(userId)
 }
 
 export function setSessionCookie(res: Response, token: string, expiresAt: Date): void {

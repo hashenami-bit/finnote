@@ -28,7 +28,11 @@ export function toCsv(rows: string[][]): string {
  * line breaks inside quotes, CRLF or LF line ends and a leading BOM.
  * Throws an Error when a quote is never closed.
  */
-export function parseCsv(input: string): string[][] {
+/**
+ * maxRows stops parsing as soon as the file has more lines than allowed, so a huge file
+ * full of line breaks cannot use up the server's memory.
+ */
+export function parseCsv(input: string, maxRows = Number.POSITIVE_INFINITY): string[][] {
   const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input
   const rows: string[][] = []
   let row: string[] = []
@@ -58,6 +62,7 @@ export function parseCsv(input: string): string[][] {
       if (ch === '\r' && text[i + 1] === '\n') i++ // CRLF counts as one line end
       row.push(cell)
       rows.push(row)
+      if (rows.length > maxRows) throw new Error(`Too many rows. The limit is ${maxRows} lines per file`)
       row = []
       cell = ''
     } else {

@@ -20,7 +20,11 @@ export const positiveMoneySchema = moneySchema.refine((v) => Number(v) > 0, {
 })
 
 /** Calendar date as YYYY-MM-DD. */
-export const dateSchema = z.iso.date({ message: 'Use a valid date (YYYY-MM-DD)' })
+export const dateSchema = z.iso
+  .date({ message: 'Use a valid date (YYYY-MM-DD)' })
+  .refine((v) => v >= '1900-01-01' && v <= '2100-12-31', {
+    message: 'Use a date between 1900 and 2100',
+  })
 
 export const idSchema = z.uuid({ message: 'Invalid id' })
 
@@ -34,7 +38,7 @@ export const optionalText = (max: number) =>
     .transform((v) => (v ? v : null))
 
 export const paginationSchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
 })
 

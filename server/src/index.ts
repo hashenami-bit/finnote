@@ -1,9 +1,12 @@
 import { env } from './config/env.js'
 import { createApp } from './app.js'
 import { prisma } from './lib/prisma.js'
+import { getDummyHash } from './lib/password.js'
 import { purgeExpiredSessions } from './lib/session.js'
 
 const app = createApp()
+// Compute the dummy hash now so the first failed login after a restart is not slower
+void getDummyHash()
 
 // Bind to the port given by the platform (process.env.PORT) on all interfaces.
 const server = app.listen(env.PORT, '0.0.0.0', () => {

@@ -6,7 +6,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useImportTransactions } from '@/hooks/useTransactions'
 import { errorMessage } from '@/services/api'
 
-const MAX_BYTES = 2 * 1024 * 1024
+const MAX_BYTES = 1024 * 1024 // same 1 MB limit as the server
 
 export function ImportModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (

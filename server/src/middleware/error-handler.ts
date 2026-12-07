@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express'
 import { Prisma } from '../generated/prisma/client.js'
+import { isProduction } from '../config/env.js'
 import { HttpError } from '../utils/http-error.js'
 
 function send(res: Response, status: number, code: string, message: string, details?: unknown) {
@@ -22,6 +23,13 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
   }
 
   // Unknown error: log it on the server (no request body, so no passwords or amounts) and hide details
-  console.error(`[error] ${req.method} ${req.originalUrl}`, err)
+  // In production only a short summary is logged: Prisma errors can contain query values
+  // (emails, amounts) that must not end up in the hosting provider's logs.
+  if (isProduction) {
+    const e2 = err as { name?: string; code?: string; message?: string }
+    console.error(`[error] ${req.method} ${req.path} ${e2?.name ?? 'Error'} ${e2?.code ?? ''} ${String(e2?.message ?? '').split('\n')[0]?.slice(0, 200)}`)
+  } else {
+    console.error(`[error] ${req.method} ${req.originalUrl}`, err)
+  }
   return send(res, 500, 'INTERNAL_ERROR', 'Something went wrong on our side. Please try again')
 }

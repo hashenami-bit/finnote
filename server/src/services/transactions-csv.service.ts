@@ -9,6 +9,7 @@ import { buildOrderBy, buildWhere, type TransactionFilters } from './transaction
 
 export const CSV_HEADER = ['date', 'title', 'amount', 'type', 'account', 'category', 'description']
 export const MAX_IMPORT_ROWS = 1000
+const MAX_BLANK_LINES = 100
 
 /** All transactions that match the filters (no pagination) as CSV text. */
 export async function exportTransactionsCsv(userId: string, filters: TransactionFilters): Promise<string> {
@@ -57,7 +58,8 @@ export async function importTransactionsCsv(userId: string, text: unknown): Prom
   }
   let table: string[][]
   try {
-    table = parseCsv(text)
+    // Header + data rows + a little room for blank lines; parsing stops beyond that.
+    table = parseCsv(text, MAX_IMPORT_ROWS + 1 + MAX_BLANK_LINES)
   } catch (err) {
     throw badRequest(`Invalid CSV: ${(err as Error).message}`)
   }

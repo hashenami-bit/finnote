@@ -27,7 +27,13 @@ export async function listRecurring(userId: string): Promise<RecurringDto[]> {
   return rows.map(toRecurringDto)
 }
 
+/** Per-user limit: each rule can post up to 100 rows per run, so the number of rules is capped. */
+export const MAX_RECURRING_RULES = 50
+
 export async function createRecurring(userId: string, input: CreateInput): Promise<RecurringDto> {
+  if ((await prisma.recurringTransaction.count({ where: { userId } })) >= MAX_RECURRING_RULES) {
+    throw new HttpError(422, 'LIMIT_REACHED', `You can have at most ${MAX_RECURRING_RULES} recurring rules`)
+  }
   await requireOwnAccount(userId, input.accountId)
   if (input.categoryId) await requireCategoryOfType(userId, input.categoryId, input.type)
   const created = await prisma.recurringTransaction.create({

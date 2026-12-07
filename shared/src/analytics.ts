@@ -1,9 +1,16 @@
 import { z } from 'zod'
 import { dateSchema } from './common.js'
 
+export const MAX_ANALYTICS_DAYS = 3660
+
 export const analyticsQuerySchema = z
   .object({ from: dateSchema, to: dateSchema })
   .refine((v) => v.from <= v.to, { message: '"From" must be on or before "To"', path: ['to'] })
+  // Keeps reports small: at most about 10 years per request
+  .refine((v) => Date.parse(v.to) - Date.parse(v.from) <= MAX_ANALYTICS_DAYS * 86_400_000, {
+    message: 'Choose a range of 10 years or less',
+    path: ['from'],
+  })
 export type AnalyticsQuery = z.infer<typeof analyticsQuerySchema>
 
 /**

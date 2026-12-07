@@ -6,7 +6,14 @@ import {
   updateProfileSchema,
 } from '@finnote/shared'
 import { currentUser } from '../middleware/auth.js'
-import { SESSION_COOKIE, clearSessionCookie, createSession, hashToken, setSessionCookie } from '../lib/session.js'
+import {
+  SESSION_COOKIE,
+  clearSessionCookie,
+  createSession,
+  hashToken,
+  rotateSessions,
+  setSessionCookie,
+} from '../lib/session.js'
 import { prisma } from '../lib/prisma.js'
 import * as authService from '../services/auth.service.js'
 import { toUserDto } from '../services/serializers.js'
@@ -43,12 +50,22 @@ export async function me(req: Request, res: Response) {
 
 export async function updateProfile(req: Request, res: Response) {
   const input = parse(updateProfileSchema, req.body)
-  const user = await authService.updateProfile(currentUser(req).id, req.sessionId!, input)
+  const before = currentUser(req)
+  const user = await authService.updateProfile(before.id, req.sessionId!, input)
+  if (user.email !== before.email) {
+    // New email = new session token, so an old (possibly stolen) cookie stops working
+    const { token, expiresAt } = await rotateSessions(user.id)
+    setSessionCookie(res, token, expiresAt)
+  }
   res.json({ user: toUserDto(user) })
 }
 
 export async function changePassword(req: Request, res: Response) {
   const input = parse(changePasswordSchema, req.body)
-  await authService.changePassword(currentUser(req).id, req.sessionId!, input)
+  const userId = currentUser(req).id
+  await authService.changePassword(userId, req.sessionId!, input)
+  // Every session (including this one) is replaced by a fresh one
+  const { token, expiresAt } = await rotateSessions(userId)
+  setSessionCookie(res, token, expiresAt)
   res.status(204).end()
 }

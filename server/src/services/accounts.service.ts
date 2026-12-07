@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 import type { createAccountSchema, updateAccountSchema } from '@finnote/shared'
 import { prisma } from '../lib/prisma.js'
-import { conflict, notFound } from '../utils/http-error.js'
+import { HttpError, conflict, notFound } from '../utils/http-error.js'
 import { getBalances } from './balance.service.js'
 import { toAccountDto } from './serializers.js'
 
@@ -34,7 +34,13 @@ export async function getAccount(userId: string, id: string) {
   return toAccountDto(account, b.balance, b.transactionCount)
 }
 
+/** Per-user limit so one account cannot fill the free database. */
+export const MAX_ACCOUNTS = 50
+
 export async function createAccount(userId: string, input: CreateInput) {
+  if ((await prisma.account.count({ where: { userId } })) >= MAX_ACCOUNTS) {
+    throw new HttpError(422, 'LIMIT_REACHED', `You can have at most ${MAX_ACCOUNTS} accounts`)
+  }
   await assertNameFree(userId, input.name)
   const account = await prisma.account.create({
     data: { userId, name: input.name, type: input.type, openingBalance: input.openingBalance },

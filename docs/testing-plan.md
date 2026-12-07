@@ -43,8 +43,8 @@ Evidence: [test-evidence/2026-12-07-api-tests.txt](test-evidence/2026-12-07-api-
 | M7 | Mobile layout 375 px | Transactions and Analytics pages at 375 × 812 | No horizontal scroll; cards instead of a table; drawer menu | Pass | 2026-12-07 |
 | M8 | Charts have table alternatives | Click "Show table" on each chart | Data table with the same values | Pass (by the frontend agent; to re-check on the live URL) | 2026-12-07 |
 | M9 | Security headers | `curl -I /api/v1/health` | CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, RateLimit headers | Pass | 2026-12-07 |
-| M10 | Live deployment: HTTPS, cookie `Secure` + `__Host-` prefix | DevTools → Application → Cookies on the live URL | Cookie is `__Host-finnote_session; Secure; HttpOnly; SameSite=Lax` | Not run yet | after Phase 6 |
-| M11 | Live traffic screenshots (report §2) | DevTools Network: `POST /auth/login` (200 and 401), `POST /transactions` (201 and 400) | Method, URL, headers, body and status visible | Not run yet | after Phase 6 |
+| M10 | Live deployment: HTTPS, cookie `Secure` + `__Host-` prefix | DevTools → Application → Cookies on the live URL | Cookie is `__Host-finnote_session; Secure; HttpOnly; SameSite=Lax` | ✅ Pass 2026-12-07 ([evidence](test-evidence/2026-12-07-live-checks.md)) | |
+| M11 | Live traffic screenshots (report §2) | DevTools Network: `POST /auth/login` (200 and 401), `POST /transactions` (201 and 400) | Method, URL, headers, body and status visible | 🟡 Statuses checked 2026-12-07 (401, 201, 400). Login 200 and the screenshots: student | |
 | M12 | Keyboard-only walk-through | Tab through login, add a transaction, close the dialog with Esc | Visible focus everywhere; dialog traps focus and returns it | Not run yet | |
 | M13 | Screen reader spot check (VoiceOver) | Dashboard KPI cards and one chart | Values are read; chart has a text/table alternative | Not run yet | |
 | M14 | CSV import of a real file | Import the exported CSV after editing a few rows | Report shows imported / rejected / duplicates | Not run yet in the UI (covered by API tests) | |

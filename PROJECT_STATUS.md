@@ -226,7 +226,7 @@ Marks in brackets come from the brief's rubric.
 - [x] P0 Production DB with SSL (`sslmode=require`, direct connection, pooling off). `prisma migrate deploy` + seed ran in the build. Health check: database ok.
 - [ ] P1 Least-privilege app role in Neon (the app still uses the owner role `neondb_owner`).
 - [x] P0 Env vars set on the host (never in git). `trust proxy` set. HSTS and the strict CSP are on in production.
-- [ ] P0 Verify on the live URL: register, login, CRUD, transfer, logout, security headers.
+- [x] P0 Verify on the live URL: register, CRUD, transfer, overdraft block, CSRF, 404 for others' records, logout, security headers, cookie flags (2026-12-07, `docs/test-evidence/2026-12-07-live-checks.md`). Successful login with the real password: student.
 - [ ] P0 Capture DevTools/Postman traffic screenshots for report §2. Capture platform config screenshots for §3.
 - [ ] P1 Uptime check or keep-awake plan for demo day. Write down how to recover.
 - [ ] P1 Run `/claude-security` before going live.

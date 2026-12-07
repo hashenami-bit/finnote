@@ -1,1 +1,97 @@
 @import 'tailwindcss';
+
+/* Class-based dark mode: <html class="dark"> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Colour tokens. Light values here, dark values in .dark below. */
+:root {
+  color-scheme: light;
+  --bg: #f7f7f6;
+  --surface: #ffffff;
+  --sunken: #f0f0ee;
+  --line: #e4e4e1;
+  --field: #8c8c86; /* input borders: 3:1 contrast against white */
+  --ink: #111110;
+  --muted: #5c5c58;
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #e3f3f1;
+  --accent-text: #0f766e;
+  --danger: #b42318;
+  --danger-soft: #fdeceb;
+  --warn: #92400e;
+  --warn-soft: #fef3c7;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #0d0d0e;
+  --surface: #151516;
+  --sunken: #1d1d1f;
+  --line: #2a2a2d;
+  --field: #7a7a80;
+  --ink: #f2f2f0;
+  --muted: #a3a3a8;
+  --accent: #0f766e;
+  --accent-hover: #13857b;
+  --accent-soft: #10302d;
+  --accent-text: #2dd4bf;
+  --danger: #f87171;
+  --danger-soft: #2c1618;
+  --warn: #fbbf24;
+  --warn-soft: #2b2210;
+}
+
+/* Expose the tokens as Tailwind colours: bg-surface, text-muted, border-line ... */
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss03';
+    -webkit-font-smoothing: antialiased;
+  }
+  /* One visible focus ring for everything that can be focused by keyboard */
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+}
+
+/* Numbers line up in columns */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

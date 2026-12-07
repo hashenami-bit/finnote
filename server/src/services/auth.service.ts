@@ -13,6 +13,10 @@ type Out<S extends z.ZodType> = z.output<S>
 
 const INVALID_LOGIN = new HttpError(401, 'INVALID_CREDENTIALS', 'Incorrect email or password')
 
+/**
+ * Note: registration says when an email is already used. Hiding this fully would need an
+ * email-verification flow (out of scope); the auth rate limit slows enumeration instead.
+ */
 export async function register(input: Out<typeof registerSchema>) {
   const existing = await prisma.user.findUnique({ where: { email: input.email } })
   if (existing) throw conflict('An account with this email already exists')
@@ -34,15 +38,34 @@ export async function login(input: Out<typeof loginSchema>) {
   return user
 }
 
-export async function updateProfile(userId: string, input: Out<typeof updateProfileSchema>) {
-  if (input.email) {
+/** Changing the email needs the current password, and signs out the user's other sessions. */
+export async function updateProfile(
+  userId: string,
+  currentSessionId: string,
+  input: Out<typeof updateProfileSchema>,
+) {
+  const { currentPassword, ...data } = input
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } })
+  const emailChanges = data.email !== undefined && data.email !== user.email
+  if (emailChanges) {
+    const ok = currentPassword ? await verifyPassword(user.passwordHash, currentPassword) : false
+    if (!ok) {
+      throw new HttpError(400, 'VALIDATION_ERROR', 'Current password is incorrect', [
+        { path: 'currentPassword', message: 'Current password is incorrect' },
+      ])
+    }
     const taken = await prisma.user.findFirst({
       where: { email: input.email, NOT: { id: userId } },
       select: { id: true },
     })
     if (taken) throw conflict('An account with this email already exists')
+    const [updated] = await prisma.$transaction([
+      prisma.user.update({ where: { id: userId }, data }),
+      prisma.session.deleteMany({ where: { userId, NOT: { id: currentSessionId } } }),
+    ])
+    return updated
   }
-  return prisma.user.update({ where: { id: userId }, data: input })
+  return prisma.user.update({ where: { id: userId }, data })
 }
 
 /** On success every other session of this user is logged out. */

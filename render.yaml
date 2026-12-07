@@ -1,0 +1,28 @@
+# Render Blueprint for FINNOTE (https://render.com/docs/blueprint-spec)
+# One web service: Express serves the API (/api/v1) and the built React app from the same origin.
+# Database: Neon free PostgreSQL (does not expire). Render's free Postgres is deleted after 30 days.
+services:
+  - type: web
+    name: finnote
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    # --include=dev: TypeScript, Vite and Prisma CLI are dev dependencies but are needed to build.
+    # Migrations and the idempotent category seed run on every deploy.
+    buildCommand: npm ci --include=dev && npm run build && npm run db:deploy -w server && npm run db:seed -w server
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      # Paste the Neon connection string (with ?sslmode=require) in the Render dashboard.
+      - key: DATABASE_URL
+        sync: false
+      # Same origin in production: no extra CORS origins.
+      - key: CLIENT_ORIGIN
+        value: ""

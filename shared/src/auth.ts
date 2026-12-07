@@ -34,8 +34,20 @@ export const loginSchema = z.object({
 export type LoginInput = z.input<typeof loginSchema>
 
 export const updateProfileSchema = z
-  .object({ name: name.optional(), email: email.optional(), theme: themeSchema.optional() })
-  .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' })
+  .object({
+    name: name.optional(),
+    email: email.optional(),
+    theme: themeSchema.optional(),
+    /** Required only when changing the email address (re-authentication). */
+    currentPassword: z.string().min(1).max(128).optional(),
+  })
+  .refine((v) => v.name !== undefined || v.email !== undefined || v.theme !== undefined, {
+    message: 'Nothing to update',
+  })
+  .refine((v) => v.email === undefined || !!v.currentPassword, {
+    message: 'Enter your current password to change your email',
+    path: ['currentPassword'],
+  })
 export type UpdateProfileInput = z.input<typeof updateProfileSchema>
 
 export const changePasswordSchema = z

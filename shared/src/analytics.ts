@@ -49,3 +49,22 @@ export interface TrendPoint {
   expenses: string
   income: string
 }
+
+/** Query for GET /analytics/categories: the date range plus which side to total (default EXPENSE). */
+export const categoryAnalyticsTypeSchema = z.enum(['INCOME', 'EXPENSE']).default('EXPENSE')
+
+/** Query for GET /analytics/trends: how many calendar months to return (1-24, default 6). */
+export const trendsQuerySchema = z.object({
+  months: z.coerce.number().int().min(1).max(24).default(6),
+})
+
+/** Per-account activity inside [from, to]. balance is the all-time current balance. */
+export interface AccountActivity {
+  accountId: string
+  name: string
+  income: string
+  expenses: string
+  transfersIn: string
+  transfersOut: string
+  balance: string
+}

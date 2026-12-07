@@ -1,0 +1,139 @@
+import type { z } from 'zod'
+import type {
+  RecurringTransaction as RecurringDto,
+  RunRecurringResult,
+  createRecurringSchema,
+  updateRecurringSchema,
+} from '@finnote/shared'
+import type { Frequency } from '../generated/prisma/client.js'
+import { addDays, addMonths, formatDate, parseDate, todayIso } from '../lib/dates.js'
+import { prisma } from '../lib/prisma.js'
+import { HttpError, notFound } from '../utils/http-error.js'
+import { recurringInclude, toRecurringDto } from './serializers.js'
+import { requireCategoryOfType, requireOwnAccount } from './visibility.service.js'
+
+type CreateInput = z.output<typeof createRecurringSchema>
+type UpdateInput = z.output<typeof updateRecurringSchema>
+
+/** Safety limit: one "run" never creates more than this many transactions per rule. */
+export const MAX_PER_RULE = 100
+
+export async function listRecurring(userId: string): Promise<RecurringDto[]> {
+  const rows = await prisma.recurringTransaction.findMany({
+    where: { userId },
+    orderBy: [{ nextExecutionDate: 'asc' }, { createdAt: 'asc' }],
+    include: recurringInclude,
+  })
+  return rows.map(toRecurringDto)
+}
+
+export async function createRecurring(userId: string, input: CreateInput): Promise<RecurringDto> {
+  await requireOwnAccount(userId, input.accountId)
+  if (input.categoryId) await requireCategoryOfType(userId, input.categoryId, input.type)
+  const created = await prisma.recurringTransaction.create({
+    data: {
+      userId,
+      accountId: input.accountId,
+      categoryId: input.categoryId,
+      title: input.title,
+      amount: input.amount,
+      type: input.type,
+      frequency: input.frequency,
+      startDate: parseDate(input.startDate),
+      endDate: input.endDate ? parseDate(input.endDate) : null,
+      nextExecutionDate: parseDate(input.startDate), // the first transaction is due on the start date
+    },
+    include: recurringInclude,
+  })
+  return toRecurringDto(created)
+}
+
+export async function updateRecurring(userId: string, id: string, input: UpdateInput): Promise<RecurringDto> {
+  const existing = await prisma.recurringTransaction.findFirst({ where: { id, userId } })
+  if (!existing) throw notFound('Recurring transaction')
+
+  if (input.categoryId) await requireCategoryOfType(userId, input.categoryId, existing.type)
+  if (input.endDate && input.endDate < formatDate(existing.startDate)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'End date must be on or after the start date', [
+      { path: 'endDate', message: 'End date must be on or after the start date' },
+    ])
+  }
+  const updated = await prisma.recurringTransaction.update({
+    where: { id },
+    data: {
+      ...(input.title !== undefined ? { title: input.title } : {}),
+      ...(input.amount !== undefined ? { amount: input.amount } : {}),
+      ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
+      ...(input.endDate !== undefined ? { endDate: input.endDate ? parseDate(input.endDate) : null } : {}),
+      ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+    },
+    include: recurringInclude,
+  })
+  return toRecurringDto(updated)
+}
+
+export async function deleteRecurring(userId: string, id: string) {
+  const existing = await prisma.recurringTransaction.findFirst({ where: { id, userId }, select: { id: true } })
+  if (!existing) throw notFound('Recurring transaction')
+  // Transactions already created by this rule stay (their recurring_id becomes empty).
+  await prisma.recurringTransaction.delete({ where: { id } })
+}
+
+/** The n-th due date of a rule (n = 0 is the start date). Counting from the start avoids day drift (31st -> 28th -> 28th). */
+function occurrence(start: Date, frequency: Frequency, n: number): Date {
+  if (frequency === 'WEEKLY') return addDays(start, 7 * n)
+  return addMonths(start, (frequency === 'MONTHLY' ? 1 : 12) * n)
+}
+
+/**
+ * Creates the transactions that are due for every active rule of this user.
+ *
+ * This is USER-TRIGGERED (a button calls POST /recurring-transactions/run). There is no
+ * background scheduler, so nothing is posted unless the user asks for it.
+ *
+ * Running it twice is safe (idempotent): transactions have a unique key (recurring_id, date)
+ * and we insert with skipDuplicates (INSERT ... ON CONFLICT DO NOTHING).
+ */
+export async function runRecurring(userId: string): Promise<RunRecurringResult> {
+  const today = parseDate(todayIso())
+
+  return prisma.$transaction(async (tx) => {
+    const rules = await tx.recurringTransaction.findMany({
+      where: { userId, isActive: true, nextExecutionDate: { lte: today } },
+    })
+    let created = 0
+
+    for (const rule of rules) {
+      const dueDates: Date[] = []
+      let n = 0
+      let date = occurrence(rule.startDate, rule.frequency, n)
+      // Skip occurrences that were already handled, collect the due ones.
+      while (date <= today && (!rule.endDate || date <= rule.endDate) && dueDates.length < MAX_PER_RULE) {
+        if (date >= rule.nextExecutionDate) dueDates.push(date)
+        n++
+        date = occurrence(rule.startDate, rule.frequency, n)
+      }
+
+      if (dueDates.length > 0) {
+        const result = await tx.transaction.createMany({
+          skipDuplicates: true,
+          data: dueDates.map((d) => ({
+            userId,
+            accountId: rule.accountId,
+            categoryId: rule.categoryId,
+            title: rule.title,
+            amount: rule.amount,
+            type: rule.type,
+            transactionDate: d,
+            recurringId: rule.id,
+            description: 'Created from a recurring rule',
+          })),
+        })
+        created += result.count
+      }
+      // `date` is now the first occurrence that was NOT created: that is the next one due.
+      await tx.recurringTransaction.update({ where: { id: rule.id }, data: { nextExecutionDate: date } })
+    }
+    return { created }
+  })
+}

@@ -43,7 +43,7 @@ export async function me(req: Request, res: Response) {
 
 export async function updateProfile(req: Request, res: Response) {
   const input = parse(updateProfileSchema, req.body)
-  const user = await authService.updateProfile(currentUser(req).id, input)
+  const user = await authService.updateProfile(currentUser(req).id, req.sessionId!, input)
   res.json({ user: toUserDto(user) })
 }
 

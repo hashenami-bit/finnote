@@ -1,0 +1,267 @@
+# FINNOTE live traffic capture, 2026-12-07 14:58 +05, https://finnote-kng5.onrender.com
+# Made with curl -v. '>' = request sent, '<' = response received. TLS and Cloudflare lines removed.
+
+================ 1. Health check (GET, expect 200) ================
+> GET /api/v1/health HTTP/2
+> Host: finnote-kng5.onrender.com
+> 
+< HTTP/2 200 
+< date: Mon, 07 Dec 2026 09:58:12 GMT
+< content-type: application/json; charset=utf-8
+< cache-control: no-store
+< content-security-policy: default-src 'self';base-uri 'self';font-src 'self';form-action 'self';frame-ancestors 'none';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self';upgrade-insecure-requests;connect-src 'self'
+< cross-origin-opener-policy: same-origin
+< cross-origin-resource-policy: same-origin
+< etag: W/"51-ig1INUAjCJU/eUwkypEGKUEuv+g"
+< origin-agent-cluster: ?1
+< ratelimit: "600-in-15min"; r=599; t=900
+< ratelimit-policy: "600-in-15min"; q=600; w=900; pk=:ZDk1ODcwMmUwYzE1:
+< referrer-policy: no-referrer
+< strict-transport-security: max-age=31536000; includeSubDomains
+< vary: Accept-Encoding
+< vary: Accept-Encoding
+< x-content-type-options: nosniff
+< x-dns-prefetch-control: off
+< x-download-options: noopen
+< x-frame-options: SAMEORIGIN
+< x-permitted-cross-domain-policies: none
+< x-xss-protection: 0
+< 
+  BODY: {"status":"ok","database":"ok","dbLatencyMs":3,"time":"2026-12-07T09:58:12.269Z"}
+
+================ 2. Security headers on the web page (HEAD, expect 200) ================
+> HEAD / HTTP/2
+> Host: finnote-kng5.onrender.com
+> 
+< HTTP/2 200 
+< date: Mon, 07 Dec 2026 09:58:12 GMT
+< content-type: text/html; charset=utf-8
+< cache-control: no-cache
+< content-security-policy: default-src 'self';base-uri 'self';font-src 'self';form-action 'self';frame-ancestors 'none';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self';upgrade-insecure-requests;connect-src 'self'
+< cross-origin-opener-policy: same-origin
+< cross-origin-resource-policy: same-origin
+< etag: W/"2b6-1a24fe75f48"
+< last-modified: Mon, 07 Dec 2026 09:48:13 GMT
+< origin-agent-cluster: ?1
+< referrer-policy: no-referrer
+< strict-transport-security: max-age=31536000; includeSubDomains
+< vary: Accept-Encoding
+< vary: Accept-Encoding
+< x-content-type-options: nosniff
+< x-dns-prefetch-control: off
+< x-download-options: noopen
+< x-frame-options: SAMEORIGIN
+< x-permitted-cross-domain-policies: none
+< x-xss-protection: 0
+< 
+
+================ 3. Login with a wrong password (POST, expect 401) ================
+> POST /api/v1/auth/login HTTP/2
+> Host: finnote-kng5.onrender.com
+> Content-Type: application/json
+> X-Requested-With: FINNOTE
+> Origin: https://finnote-kng5.onrender.com
+> Content-Length: 66
+> 
+< HTTP/2 401 
+< date: Mon, 07 Dec 2026 09:58:13 GMT
+< content-type: application/json; charset=utf-8
+< cache-control: no-store
+< content-security-policy: default-src 'self';base-uri 'self';font-src 'self';form-action 'self';frame-ancestors 'none';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self';upgrade-insecure-requests;connect-src 'self'
+< cross-origin-opener-policy: same-origin
+< cross-origin-resource-policy: same-origin
+< etag: W/"50-Ezo+nGGyCheyXIO1i7hM3T7++EY"
+< origin-agent-cluster: ?1
+< ratelimit: "600-in-15min"; r=599; t=900
+< ratelimit: "10-in-15min"; r=9; t=900
+< ratelimit: "10-in-15min"; r=9; t=900
+< ratelimit: "20-in-15min"; r=19; t=900
+< ratelimit-policy: "600-in-15min"; q=600; w=900; pk=:YTU3YTdiY2YwN2Vj:
+< ratelimit-policy: "10-in-15min"; q=10; w=900; pk=:YTU3YTdiY2YwN2Vj:
+< ratelimit-policy: "10-in-15min"; q=10; w=900; pk=:NGFkYzRiM2QwMzU3:
+< ratelimit-policy: "20-in-15min"; q=20; w=900; pk=:YjJkYWQxNGRiMDc3:
+< referrer-policy: no-referrer
+< strict-transport-security: max-age=31536000; includeSubDomains
+< vary: Accept-Encoding
+< vary: Accept-Encoding
+< x-content-type-options: nosniff
+< x-dns-prefetch-control: off
+< x-download-options: noopen
+< x-frame-options: SAMEORIGIN
+< x-permitted-cross-domain-policies: none
+< x-xss-protection: 0
+< 
+  BODY: {"error":{"code":"INVALID_CREDENTIALS","message":"Incorrect email or password"}}
+
+================ 4. Login with invalid data (POST, expect 400) ================
+> POST /api/v1/auth/login HTTP/2
+> Host: finnote-kng5.onrender.com
+> Content-Type: application/json
+> X-Requested-With: FINNOTE
+> Origin: https://finnote-kng5.onrender.com
+> Content-Length: 38
+> 
+< HTTP/2 400 
+< date: Mon, 07 Dec 2026 09:58:14 GMT
+< content-type: application/json; charset=utf-8
+< cache-control: no-store
+< content-security-policy: default-src 'self';base-uri 'self';font-src 'self';form-action 'self';frame-ancestors 'none';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self';upgrade-insecure-requests;connect-src 'self'
+< cross-origin-opener-policy: same-origin
+< cross-origin-resource-policy: same-origin
+< etag: W/"c2-QsUdTLbmOittCHN8Eqsq5CQlq0Q"
+< origin-agent-cluster: ?1
+< ratelimit: "600-in-15min"; r=598; t=899
+< ratelimit: "10-in-15min"; r=8; t=899
+< ratelimit: "10-in-15min"; r=9; t=900
+< ratelimit: "20-in-15min"; r=19; t=900
+< ratelimit-policy: "600-in-15min"; q=600; w=900; pk=:YTU3YTdiY2YwN2Vj:
+< ratelimit-policy: "10-in-15min"; q=10; w=900; pk=:YTU3YTdiY2YwN2Vj:
+< ratelimit-policy: "10-in-15min"; q=10; w=900; pk=:ZGVkZDhmZWY5ZWM5:
+< ratelimit-policy: "20-in-15min"; q=20; w=900; pk=:NmY2YjMyMzNmY2Qz:
+< referrer-policy: no-referrer
+< strict-transport-security: max-age=31536000; includeSubDomains
+< vary: Accept-Encoding
+< vary: Accept-Encoding
+< x-content-type-options: nosniff
+< x-dns-prefetch-control: off
+< x-download-options: noopen
+< x-frame-options: SAMEORIGIN
+< x-permitted-cross-domain-policies: none
+< x-xss-protection: 0
+< 
+  BODY: {"error":{"code":"VALIDATION_ERROR","message":"Some fields are invalid","details":[{"path":"email","message":"Enter a valid email address"},{"path":"password","message":"Enter your password"}]}}
+
+================ 5. Add a transaction without logging in (POST, expect 401) ================
+> POST /api/v1/transactions HTTP/2
+> Host: finnote-kng5.onrender.com
+> Content-Type: application/json
+> X-Requested-With: FINNOTE
+> Origin: https://finnote-kng5.onrender.com
+> Content-Length: 49
+> 
+< HTTP/2 401 
+< date: Mon, 07 Dec 2026 09:58:14 GMT
+< content-type: application/json; charset=utf-8
+< cache-control: no-store
+< content-security-policy: default-src 'self';base-uri 'self';font-src 'self';form-action 'self';frame-ancestors 'none';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self';upgrade-insecure-requests;connect-src 'self'
+< cross-origin-opener-policy: same-origin
+< cross-origin-resource-policy: same-origin
+< etag: W/"4a-HRssnAE+Nmi/e133pT5WT1MB7Hs"
+< origin-agent-cluster: ?1
+< ratelimit: "600-in-15min"; r=598; t=898
+< ratelimit-policy: "600-in-15min"; q=600; w=900; pk=:ZDk1ODcwMmUwYzE1:
+< referrer-policy: no-referrer
+< strict-transport-security: max-age=31536000; includeSubDomains
+< vary: Accept-Encoding
+< vary: Accept-Encoding
+< x-content-type-options: nosniff
+< x-dns-prefetch-control: off
+< x-download-options: noopen
+< x-frame-options: SAMEORIGIN
+< x-permitted-cross-domain-policies: none
+< x-xss-protection: 0
+< 
+  BODY: {"error":{"code":"UNAUTHENTICATED","message":"Please log in to continue"}}
+
+================ 6. Add a transaction without the anti-forgery header (POST, expect 403) ================
+> POST /api/v1/transactions HTTP/2
+> Host: finnote-kng5.onrender.com
+> Content-Type: application/json
+> Content-Length: 2
+> 
+< HTTP/2 403 
+< date: Mon, 07 Dec 2026 09:58:15 GMT
+< content-type: application/json; charset=utf-8
+< content-security-policy: default-src 'self';base-uri 'self';font-src 'self';form-action 'self';frame-ancestors 'none';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self';upgrade-insecure-requests;connect-src 'self'
+< cross-origin-opener-policy: same-origin
+< cross-origin-resource-policy: same-origin
+< etag: W/"57-V75pPj09WeLXS9uOzW20RLxL0YI"
+< origin-agent-cluster: ?1
+< referrer-policy: no-referrer
+< strict-transport-security: max-age=31536000; includeSubDomains
+< vary: Accept-Encoding
+< vary: Accept-Encoding
+< x-content-type-options: nosniff
+< x-dns-prefetch-control: off
+< x-download-options: noopen
+< x-frame-options: SAMEORIGIN
+< x-permitted-cross-domain-policies: none
+< x-xss-protection: 0
+< 
+  BODY: {"error":{"code":"CSRF_REJECTED","message":"Request blocked: missing security header"}}
+
+================ 7. Logout clears the session cookie (POST, expect 204) ================
+> POST /api/v1/auth/logout HTTP/2
+> Host: finnote-kng5.onrender.com
+> Content-Type: application/json
+> X-Requested-With: FINNOTE
+> Origin: https://finnote-kng5.onrender.com
+> 
+< HTTP/2 204 
+< date: Mon, 07 Dec 2026 09:58:15 GMT
+< cache-control: no-store
+< content-security-policy: default-src 'self';base-uri 'self';font-src 'self';form-action 'self';frame-ancestors 'none';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self';upgrade-insecure-requests;connect-src 'self'
+< cross-origin-opener-policy: same-origin
+< cross-origin-resource-policy: same-origin
+< origin-agent-cluster: ?1
+< ratelimit: "600-in-15min"; r=598; t=887
+< ratelimit-policy: "600-in-15min"; q=600; w=900; pk=:ZTY1MmRkOTQzZWFl:
+< referrer-policy: no-referrer
+< set-cookie: __Host-finnote_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax
+< strict-transport-security: max-age=31536000; includeSubDomains
+< x-content-type-options: nosniff
+< x-dns-prefetch-control: off
+< x-download-options: noopen
+< x-frame-options: SAMEORIGIN
+< x-permitted-cross-domain-policies: none
+< x-xss-protection: 0
+< 
+
+================ 8. Login with the right password (POST, expect 200) ================
+# Done by the student in the browser on the live site; recorded from the browser's network log.
+> POST /api/v1/auth/login
+> content-type: application/json
+> x-requested-with: FINNOTE
+  BODY: {"email":"live-test@finnote.test","password":"[hidden]"}
+< HTTP 200
+< set-cookie: __Host-finnote_session=[random token]; Path=/; HttpOnly; Secure; SameSite=Lax  (flags confirmed in section 7)
+  BODY: {"user":{"id":"982dc90c-e3aa-4122-a928-e2bf0f6b0267","name":"Live Test","email":"live-test@finnote.test","theme":"system","createdAt":"2026-12-07T09:46:20.254Z"}}
+
+# Sections 9-10 were sent from the logged-in browser on the live site (fetch); headers as the browser received them.
+
+================ 9. Add a transaction while logged in (POST, expect 201) ================
+> POST /api/v1/transactions
+> content-type: application/json
+> x-requested-with: FINNOTE
+> cookie: __Host-finnote_session=[hidden: HttpOnly, sent by the browser]
+  BODY: {"accountId":"d3f5a112-dd4e-40bb-b091-ab673d9b39d2","categoryId":"fb8d3a53-e9a8-4ebe-8e86-3618e87d1efb","title":"Lunch","amount":"45000","type":"EXPENSE","transactionDate":"2026-12-07"}
+< HTTP 201 
+< cache-control: no-store
+< content-encoding: br
+< content-length: 252
+< content-security-policy: default-src 'self';base-uri 'self';font-src 'self';form-action 'self';frame-ancestors 'none';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self';upgrade-insecure-requests;connect-src 'self'
+< content-type: application/json; charset=utf-8
+< cross-origin-opener-policy: same-origin
+< cross-origin-resource-policy: same-origin
+< date: Mon, 07 Dec 2026 09:59:52 GMT
+< ratelimit: "600-in-15min"; r=593; t=802
+< referrer-policy: no-referrer
+< strict-transport-security: max-age=31536000; includeSubDomains
+< x-content-type-options: nosniff
+< x-frame-options: SAMEORIGIN
+  BODY: {"id":"4f59ba59-9773-4e2b-8036-44139d947744","title":"Lunch","amount":"45000.00","type":"EXPENSE","transactionDate":"2026-12-07","description":null,"account":{"id":"d3f5a112-dd4e-40bb-b091-ab673d9b39d2","name":"Live card"},"category":{"id":"fb8d3a53-e9a8-4ebe-8e86-3618e87d1efb","name":"Food & groceries"},"createdAt":"2026-12-07T09:59:52.061Z","updatedAt":"2026-12-07T09:59:52.061Z"}
+
+================ 10. Add a transaction with invalid data (POST, expect 400) ================
+> POST /api/v1/transactions
+> content-type: application/json
+> x-requested-with: FINNOTE
+> cookie: __Host-finnote_session=[hidden: HttpOnly, sent by the browser]
+  BODY: {"accountId":"d3f5a112-dd4e-40bb-b091-ab673d9b39d2","title":"","amount":"-5","type":"EXPENSE","transactionDate":"2026-13-45"}
+< HTTP 400 
+< cache-control: no-store
+< content-security-policy: default-src 'self';base-uri 'self';font-src 'self';form-action 'self';frame-ancestors 'none';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self';upgrade-insecure-requests;connect-src 'self'
+< content-type: application/json; charset=utf-8
+< strict-transport-security: max-age=31536000; includeSubDomains
+< x-content-type-options: nosniff
+< x-frame-options: SAMEORIGIN
+  BODY: {"error":{"code":"VALIDATION_ERROR","message":"Some fields are invalid","details":[{"path":"title","message":"Enter a title"},{"path":"amount","message":"Enter an amount with up to 2 decimal places"},{"path":"amount","message":"Amount must be greater than zero"},{"path":"transactionDate","message":"Use a valid date (YYYY-MM-DD)"}]}}

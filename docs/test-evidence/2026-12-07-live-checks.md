@@ -23,4 +23,8 @@ Requests were sent from the browser on the live site (same origin, session cooki
 | Someone else's record | `GET /accounts/<unknown id>` | 404 | ✅ 404 |
 | Logout | `POST /auth/logout` | 204, cookie cleared | ✅ 204 |
 
-Still for the student: a successful `POST /auth/login` (200) with the real password, and DevTools screenshots of these requests for report section 2.
+Successful login: `POST /auth/login` → 200, done by the student in the browser (password typed by the student, not recorded).
+
+Full request/response logs (method, URL, headers, body, status) for report section 2: [2026-12-07-live-traffic.txt](2026-12-07-live-traffic.txt) — 200, 401, 400, 403, 204, 201.
+Screenshots of the live app: [dashboard](screenshots/2026-12-07-live-dashboard.jpg), [transactions](screenshots/2026-12-07-live-transactions.jpg).
+Optional for the report: real Chrome DevTools screenshots (Network tab, Application → Cookies) if the marker wants the DevTools window itself.

@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules
+node_modules.nosync
+dist
+dist.nosync
+*.tsbuildinfo
+coverage
+playwright-report
+test-results
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Prisma generated client
+server/src/generated
+
+# Official module brief: confidential, never publish
+*.docx
+*.doc
+
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.log

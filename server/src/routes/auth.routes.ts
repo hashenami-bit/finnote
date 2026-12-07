@@ -1,0 +1,13 @@
+import { Router } from 'express'
+import * as auth from '../controllers/auth.controller.js'
+import { requireAuth } from '../middleware/auth.js'
+import { authLimiter } from '../middleware/rate-limit.js'
+
+export const authRouter = Router()
+
+authRouter.post('/register', authLimiter, auth.register)
+authRouter.post('/login', authLimiter, auth.login)
+authRouter.post('/logout', auth.logout)
+authRouter.get('/me', requireAuth, auth.me)
+authRouter.patch('/profile', requireAuth, auth.updateProfile)
+authRouter.post('/change-password', requireAuth, authLimiter, auth.changePassword)

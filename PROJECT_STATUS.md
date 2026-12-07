@@ -221,10 +221,11 @@ Marks in brackets come from the brief's rubric.
 - [ ] P1 Accessibility pass (Lighthouse/axe) and fixes.
 - [x] P1 Code review + security audit on the full codebase (done by review agents; all findings fixed or documented)
 
-### Phase 6: Deployment ⬜  (Server env 8 · Networking 8)
-- [ ] P0 Check the current Render (or alternative) limits and prices. Your yes is needed before anything paid.
-- [ ] P0 Production DB with SSL. Run `prisma migrate deploy`. Use a least-privilege app user.
-- [ ] P0 Env vars set on the host (never in git). `trust proxy` set. Secure cookies over HTTPS.
+### Phase 6: Deployment 🟡 live at https://finnote-kng5.onrender.com (2026-12-07)  (Server env 8 · Networking 8)
+- [x] P0 Render free web service (Blueprint from `render.yaml`, Frankfurt) + Neon free project `finnote` (Frankfurt, Postgres 18). No paid plans.
+- [x] P0 Production DB with SSL (`sslmode=require`, direct connection, pooling off). `prisma migrate deploy` + seed ran in the build. Health check: database ok.
+- [ ] P1 Least-privilege app role in Neon (the app still uses the owner role `neondb_owner`).
+- [x] P0 Env vars set on the host (never in git). `trust proxy` set. HSTS and the strict CSP are on in production.
 - [ ] P0 Verify on the live URL: register, login, CRUD, transfer, logout, security headers.
 - [ ] P0 Capture DevTools/Postman traffic screenshots for report §2. Capture platform config screenshots for §3.
 - [ ] P1 Uptime check or keep-awake plan for demo day. Write down how to recover.
@@ -260,7 +261,7 @@ Marks in brackets come from the brief's rubric.
 ---
 
 ## 7. Next steps (in order)
-1. **You:** create free accounts at neon.com and render.com, then follow [docs/deployment.md](docs/deployment.md) (about 15 min). Then ask Claude to verify the live site.
+1. ✅ Deployed (2026-12-07). **You:** register on the live site so we can run the live checks M10/M11 together.
 2. **You:** run `/claude-security` once before the live demo.
 3. Claude can do next: Playwright E2E test, accessibility audit, live checks M10/M11 (traffic screenshots for report §2).
 4. **You:** write the report (8 sections from the brief), record the 5–10 min video, practise the viva (ask Claude for a quiz per topic).

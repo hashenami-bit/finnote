@@ -18,6 +18,12 @@ Rejected: Render free Postgres (deleted 30 days after creation, no backups) and 
 5. Check: `https://<your-service>.onrender.com/api/v1/health` → `{"status":"ok","database":"ok",...}`. Then register, log in, and add an account and a transaction.
 6. Add the live URL to `README.md` and `PROJECT_STATUS.md`.
 
+## What was actually set up (2026-12-07)
+- Live URL: https://finnote-kng5.onrender.com (Render Blueprint `finnote`, free plan, Frankfurt, auto-deploys on every push to `main`).
+- Neon project `finnote`: AWS Europe Central 1 (Frankfurt), Postgres 18, free plan. `DATABASE_URL` is the **direct** connection (Connection pooling switched off in the Connect dialog), because Prisma migrations should not run through the pooler.
+- Render needs the Render GitHub App installed on **only** the `finnote` repo (the repo is private).
+- The connection string with the password lives only in Render's environment settings.
+
 ## How production is configured (for report section 3)
 - **Build / start:** see `render.yaml` (`npm run build`, then `npm start` → `node server/dist/index.js`).
 - **Port binding:** the server listens on `process.env.PORT` (Render sets it) on `0.0.0.0`.

@@ -6,7 +6,7 @@ University coursework for **UDE5007CM Web Development** (full-stack capstone).
 
 | | |
 |---|---|
-| Live app | _added after deployment (Phase 6)_ |
+| Live app | https://finnote-kng5.onrender.com (free plan: the first visit after 15 min idle takes about 1 min) |
 | Status | See [PROJECT_STATUS.md](PROJECT_STATUS.md) |
 | Spec | [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md) |
 

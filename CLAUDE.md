@@ -37,3 +37,5 @@ UDE5007CM Web Development coursework: a personal finance app (React + Express + 
 
 ## Academic integrity
 - Amber AI rule: the student must understand the code and write the report themself. Don't write report prose for submission; outline, explain, quiz and proofread instead.
+- The brief also says submitted diagrams and screenshots "must be created and verified by the student", and the student records the video. Give click-by-click guides instead of making them.
+- `report-prep/` (git-ignored) holds AI-made study material: report outline, AI-use facts, reference shortlist, viva pack, task guides. Never commit or submit it.

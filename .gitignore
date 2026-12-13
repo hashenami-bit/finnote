@@ -26,3 +26,6 @@ server/src/generated
 !.vscode/extensions.json
 .idea
 *.log
+
+# Report and viva prep made with AI help: study notes, never submitted
+report-prep/

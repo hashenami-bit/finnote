@@ -5,12 +5,12 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/node_modules/**', '**/*.nosync/**', 'server/src/generated/**', '**/*.config.*', 'e2e/**'],
+    ignores: ['**/dist/**', '**/node_modules/**', '**/*.nosync/**', 'server/src/generated/**', '**/*.config.*', 'playwright-report/**', 'test-results/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['server/**/*.ts', 'shared/**/*.ts'],
+    files: ['server/**/*.ts', 'shared/**/*.ts', 'e2e/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
   {

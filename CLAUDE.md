@@ -5,6 +5,7 @@ UDE5007CM Web Development coursework: a personal finance app (React + Express + 
 ## Commands (run from repo root; the path has a space, so quote it)
 - `npm run dev` - API on :3000 + Vite on :5173 (proxy `/api` → 3000)
 - `npm test` - 110 Vitest/Supertest API tests on `finnote_test` (wiped; refuses DB names without "test")
+- `npm run test:e2e` - 4 Playwright tests: builds the app, runs the prod server on :3100 against the TEST database (from `server/.env`), Chromium only
 - `npm run typecheck` · `npx eslint .` · `npm run build` (order: shared → server → client)
 - `cd server && npx prisma migrate dev --name <x>` - new migration. Hand-written CHECK constraints live in the init migration SQL
 - `cd server && NODE_ENV=production PORT=3100 node --env-file=.env dist/index.js` - test the prod build locally (one origin + real CSP)
@@ -22,9 +23,11 @@ UDE5007CM Web Development coursework: a personal finance app (React + Express + 
 - Decisions with reasons are in `docs/decisions.md` (D-01…D-17). Add a new entry whenever a rule changes.
 
 ## Gotchas
+- E2E runs with `NODE_ENV=production`, so the in-memory rate limits are on (sign-up: 5 per hour per IP). Each run starts a fresh server, and the suite signs up 2 users. Don't add many sign-ups to one run.
 - npm 12 blocks install scripts. Allowed packages are listed in root `package.json` `allowScripts` (pinned versions). That's why we use `@node-rs/argon2`, not `argon2`.
 - Pinned: TypeScript ~6.0 (typescript-eslint can't do TS 7), Prisma 7.10 (npm `latest` was an 8.0 RC).
 - The iCloud nosync script renames `node_modules` → `node_modules.nosync`. ESLint and Prettier ignore `*.nosync`.
+- `npm install` replaces the `node_modules` symlinks (root, server, client) with real folders, and iCloud may rename one to `node_modules 2`. After an install, run `ls -la` in each. If needed, move the old `.nosync` to the Trash, rename the new folder to `node_modules.nosync` and `ln -s node_modules.nosync node_modules`. Never commit `node_modules 2/`.
 - Because of that symlink, `client/vite.config.ts` needs `resolve.preserveSymlinks: true`, or Vite dev crashes with "react-dom/client does not provide createRoot".
 - The browser preview sets `PORT=5173`, which the API would take. `.claude/launch.json` runs `PORT=3000 npm run dev`.
 - Colours: red = brand and money out, black = income and normal buttons (D-18). `Button` variants: `primary` (black), `brand` (red), `danger`.

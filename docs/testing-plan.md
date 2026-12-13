@@ -10,7 +10,7 @@ Status keys: **Pass** · **Fail** · **Not run yet**
 | Static checks | TypeScript (strict), ESLint | Whole repo |
 | Manual functional tests | Browser (production build on `localhost:3100`, later the live URL) | User flows, UI states, responsive layout |
 | Security checks | Automated tests + manual header checks + code review agents | CSRF, IDOR, rate limits, headers, sessions |
-| End-to-end (planned) | Playwright | Register → account → transaction → transfer → goal |
+| End-to-end (E2E) browser tests | Playwright + Chromium against the **production build** on `localhost:3100` and the test database | Login guard, sign-up validation, register → logout → wrong password → login, register → accounts → expense → transfer → overdraft block → goal → dashboard totals, no console/CSP errors |
 
 The test database is migrated and seeded before the run. User data is wiped between test files. The tests refuse to run if the database name does not contain "test".
 
@@ -30,6 +30,19 @@ Evidence: [test-evidence/2026-12-07-api-tests.txt](test-evidence/2026-12-07-api-
 | analytics | 12 | exact overview numbers on a known dataset, savings rate, day vs month buckets (62/63-day boundary), category %, trends zero-filled, account activity, per-user isolation |
 | hardening | 8 | session token replaced after a password or email change (an old stolen cookie stops working), sessions end 30 days after login, a CSV of only line breaks is stopped early, analytics range limit, page cap, 50-account and 50-rule caps |
 | review-fixes | 4 | a goal the user marked complete stays complete after a name edit, explicit "make active" is kept, raising the target re-opens a goal, resuming a paused rule skips missed dates |
+
+## 2b. End-to-end browser tests: 4 passed, 0 failed (2026-12-09)
+Evidence: [test-evidence/2026-12-09-e2e-tests.txt](test-evidence/2026-12-09-e2e-tests.txt). Re-run with `npm run test:e2e`. It migrates and seeds the test database, builds the app, then starts it on port 3100 (about 1 minute). Reviewed by the code-review agent; its yellow items were fixed (2026-12-09). On failure, Playwright saves a screenshot and a trace in `test-results/` and an HTML report in `playwright-report/`.
+
+| File | Test | What it proves |
+|---|---|---|
+| auth.spec | Not logged in → `/dashboard` | Protected pages send the visitor to the login page |
+| auth.spec | Bad sign-up input | Form errors show in the browser, and no request reaches the API |
+| auth.spec | Register → log out → wrong password → log in | Session cookie is HttpOnly and SameSite=Lax (page JavaScript cannot read it); after logout protected pages are closed; a wrong password shows an error |
+| money-flow.spec | Full journey | Two accounts, a 150 000 expense, a 200 000 transfer, an overdraft transfer blocked with "Not enough money", balances 650 000 / 200 000, a goal at 25 %, dashboard total 850 000 with expenses 150 000 (the transfer is not counted as spending) |
+
+Both journey tests also fail if the page logs any error: a script or style blocked by the Content Security Policy, a crash, or any failed request (404, 403, 429...). Only the failures the test causes on purpose are allowed: 401 from `/auth/me` while logged out, 401 for the wrong password, and 422 for the overdraft. Dashboard numbers are checked inside each card (Total balance 850 000, Expenses 150 000, Income 0).
+Check that the tests can fail: with the expected balance changed to 651 000, the journey test failed and showed the real value (650 000). The change was then undone.
 
 ## 3. Manual tests
 | # | Test | Steps | Expected | Result | Date / evidence |
@@ -69,5 +82,5 @@ Evidence: [test-evidence/2026-12-07-api-tests.txt](test-evidence/2026-12-07-api-
 | 2026-12-07 | "Over budget by 0" when spent = limit | Code review agent | Shows "Limit reached" |
 
 ## 5. Known limitations
-- No end-to-end browser test suite yet (Playwright planned).
+- E2E tests run in desktop Chromium only (no Firefox/Safari or phone-size run yet). They run locally, not in CI.
 - Accessibility has not yet been audited with automated tools (axe/Lighthouse) or a screen reader.

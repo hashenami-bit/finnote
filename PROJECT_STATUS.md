@@ -1,10 +1,10 @@
 # FINNOTE — Project Status
 
 **Module:** UDE5007CM Web Development · **Project:** FINNOTE (personal finance tracker)
-**Current phase:** Phases 1–5 done. **Phase 6 (deploy) is ready and waits for you to create the Render and Neon accounts.** Phase 7 (report and demo) is yours.
-**Last updated:** 2026-12-07
+**Current phase:** Phases 1–5 done. Phase 6 (deploy) is live since 2026-12-07; a few P1 items are left. Phase 7 (report and demo) is yours.
+**Last updated:** 2026-12-09
 **Repo:** https://github.com/hashenami-bit/finnote (private)
-**Live URL:** not deployed yet
+**Live URL:** https://finnote-kng5.onrender.com (health check ok on 2026-12-09)
 **Deadline:** TBA in the brief. Ask the tutor and write the date here.
 
 Legend: ✅ done · 🟡 partly done · ⬜ not started · 🔴 risk or blocker
@@ -18,8 +18,9 @@ Legend: ✅ done · 🟡 partly done · ⬜ not started · 🔴 risk or blocker
 | Automated tests | ✅ 110/110 pass | [test-evidence](docs/test-evidence/2026-12-07-api-tests.txt) |
 | Security audit + code review | ✅ no red items; all yellows fixed or documented | [testing-plan §4](docs/testing-plan.md), [decisions](docs/decisions.md) |
 | Docs: installation, user guide, deployment, decisions, journal | ✅ drafts | `docs/` |
-| Deployment (Render + Neon) | ⬜ needs your accounts | [deployment guide](docs/deployment.md), `render.yaml` |
-| E2E browser tests (Playwright), accessibility audit | ⬜ P1 | |
+| Deployment (Render + Neon) | ✅ live since 2026-12-07 | [deployment guide](docs/deployment.md), `render.yaml` |
+| E2E browser tests (Playwright) | ✅ 4/4 pass (2026-12-09) | [e2e evidence](docs/test-evidence/2026-12-09-e2e-tests.txt), `e2e/` |
+| Accessibility audit | ⬜ P1 | |
 | Technical report, ER diagram export, screenshots, video, viva prep | ⬜ yours | brief's 8 report sections |
 
 **Decisions taken by default (you said "start everything"):** D1 guided build (Claude wrote the code, so **you must study it and write the report yourself**), D2 Render + **Neon** (Render's free DB expires after 30 days), D3 UZS only, D4 budgets added, D5 goals track only, D6 private repo, D7 deadline still unknown.
@@ -213,11 +214,11 @@ Marks in brackets come from the brief's rubric.
 - [x] P1 CSV export (with formula-injection guard).
 - [x] P2 CSV import (row report, duplicate warning). Recurring transactions (manual "post due").
 
-### Phase 5: Quality assurance 🟡 (E2E and a11y audit left)
+### Phase 5: Quality assurance 🟡 (a11y audit left)
 - [x] P0 Run all tests and save the output to `docs/test-evidence/`.
 - [x] P0 Manual test table in `docs/testing-plan.md` (case, steps, expected, actual, pass/fail).
 - [x] P0 Security checks: no auth, other user's IDs, bad input, rate limit, CSRF, expired session.
-- [ ] P1 Playwright E2E: register → account → transaction → transfer → goal.
+- [x] P1 Playwright E2E: register → account → transaction → transfer → goal (2026-12-09, 4 tests, `npm run test:e2e`).
 - [ ] P1 Accessibility pass (Lighthouse/axe) and fixes.
 - [x] P1 Code review + security audit on the full codebase (done by review agents; all findings fixed or documented)
 
@@ -227,7 +228,7 @@ Marks in brackets come from the brief's rubric.
 - [ ] P1 Least-privilege app role in Neon (the app still uses the owner role `neondb_owner`).
 - [x] P0 Env vars set on the host (never in git). `trust proxy` set. HSTS and the strict CSP are on in production.
 - [x] P0 Verify on the live URL: register, CRUD, transfer, overdraft block, CSRF, 404 for others' records, logout, security headers, cookie flags (2026-12-07, `docs/test-evidence/2026-12-07-live-checks.md`). Successful login with the real password: student.
-- [ ] P0 Capture DevTools/Postman traffic screenshots for report §2. Capture platform config screenshots for §3.
+- [ ] P0 Capture DevTools/Postman traffic screenshots for report §2 (🟡 traffic log + 2 app screenshots saved in `docs/test-evidence/`; annotated DevTools screenshots still to take). Capture platform config screenshots for §3.
 - [ ] P1 Uptime check or keep-awake plan for demo day. Write down how to recover.
 - [ ] P1 Run `/claude-security` before going live.
 
@@ -261,7 +262,7 @@ Marks in brackets come from the brief's rubric.
 ---
 
 ## 7. Next steps (in order)
-1. ✅ Deployed (2026-12-07). **You:** register on the live site so we can run the live checks M10/M11 together.
+1. ✅ Deployed (2026-12-07). ✅ Live checks M10/M11 done and traffic log saved (2026-12-07).
 2. **You:** run `/claude-security` once before the live demo.
-3. Claude can do next: Playwright E2E test, accessibility audit, live checks M10/M11 (traffic screenshots for report §2).
+3. ✅ Playwright E2E done (2026-12-09). Claude can do next: accessibility audit, help with annotated DevTools screenshots for report §2.
 4. **You:** write the report (8 sections from the brief), record the 5–10 min video, practise the viva (ask Claude for a quiz per topic).

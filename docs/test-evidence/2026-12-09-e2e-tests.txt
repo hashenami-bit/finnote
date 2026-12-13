@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 [desktop-chromium] › e2e/auth.spec.ts:5:3 › Sign-up, log-in and protected pages › a visitor who is not logged in is sent to the login page (429ms)
+  ✓  2 [desktop-chromium] › e2e/auth.spec.ts:11:3 › Sign-up, log-in and protected pages › sign-up form shows errors for bad input and sends nothing (304ms)
+  ✓  3 [desktop-chromium] › e2e/auth.spec.ts:26:3 › Sign-up, log-in and protected pages › register, log out, wrong password, then log in again (726ms)
+  ✓  4 [desktop-chromium] › e2e/money-flow.spec.ts:32:1 › main journey: register → accounts → expense → transfer → goal → dashboard (2.1s)
+
+  4 passed (12.6s)

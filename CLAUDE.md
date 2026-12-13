@@ -4,7 +4,7 @@ UDE5007CM Web Development coursework: a personal finance app (React + Express + 
 
 ## Commands (run from repo root; the path has a space, so quote it)
 - `npm run dev` - API on :3000 + Vite on :5173 (proxy `/api` → 3000)
-- `npm test` - 117 Vitest/Supertest API tests on `finnote_test` (wiped; refuses DB names without "test")
+- `npm test` - 118 Vitest/Supertest API tests on `finnote_test` (wiped; refuses DB names without "test")
 - `npm run test:e2e` - 4 Playwright tests: builds the app, runs the prod server on :3100 against the TEST database (from `server/.env`), Chromium only
 - `npm run typecheck` · `npx eslint .` · `npm run build` (order: shared → server → client)
 - `cd server && npx prisma migrate dev --name <x>` - new migration. Hand-written CHECK constraints live in the init migration SQL
@@ -33,7 +33,7 @@ UDE5007CM Web Development coursework: a personal finance app (React + Express + 
 - Colours: red = brand and money out, black = income and normal buttons (D-18). `Button` variants: `primary` (black), `brand` (red), `danger`.
 - Prettier isn't applied repo-wide yet. Don't run `prettier --write` on existing files (it rewrites the whole file); format only new files.
 - zsh doesn't word-split `$VAR`. Use arrays for curl header lists.
-- Per-user caps (D-17, D-19): 50 accounts, 50 recurring rules, 10,000 transactions, 1,000 contributions per goal. Anything that inserts transactions must call `lockTransactionRoom` (per-user lock) inside its `$transaction`; every create path calls `assertStorageRoom` (503 once `DB_ROW_LIMIT` live rows). Tests that hit a cap seed rows with `createMany`, not the API.
+- Per-user caps (D-17, D-19): 50 accounts, 50 recurring rules, 10,000 transactions and transfers, 200 categories, 100 goals, 1,000 budgets, 1,000 contributions per goal (`USER_CAPS`, `assertUserCap`). Anything that inserts transactions must call `lockTransactionRoom` (per-user lock) inside its `$transaction`; every create path calls `assertStorageRoom` (503 once `DB_ROW_LIMIT` live rows). Tests that hit a cap seed rows with `createMany`, not the API.
 - Production `trust proxy` = `TRUST_PROXY_HOPS` (default 1, not yet measured on Render; D-20). Measure with `LOG_CLIENT_IP=1`, then set it back to 0.
 - Hosting: Render web (free, sleeps after 15 min) + Neon Postgres (Render's free DB is deleted after 30 days). `TZ=Asia/Tashkent` is set in `render.yaml`.
 

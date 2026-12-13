@@ -6,7 +6,7 @@ import { Decimal } from '../lib/money.js'
 import { prisma } from '../lib/prisma.js'
 import { HttpError, notFound } from '../utils/http-error.js'
 import { toGoalDto } from './serializers.js'
-import { assertStorageRoom } from './transactions.service.js'
+import { assertStorageRoom, assertUserCap } from './transactions.service.js'
 
 type CreateInput = z.output<typeof createGoalSchema>
 type UpdateInput = z.output<typeof updateGoalSchema>
@@ -37,15 +37,17 @@ export async function getGoal(userId: string, id: string) {
 }
 
 export async function createGoal(userId: string, input: CreateInput) {
-  await assertStorageRoom(prisma)
-  const goal = await prisma.savingsGoal.create({
-    data: {
-      userId,
-      name: input.name,
-      targetAmount: input.targetAmount,
-      targetDate: input.targetDate ? parseDate(input.targetDate) : null,
-      description: input.description,
-    },
+  const goal = await prisma.$transaction(async (tx) => {
+    await assertUserCap(tx, userId, 'goals', () => tx.savingsGoal.count({ where: { userId } }))
+    return tx.savingsGoal.create({
+      data: {
+        userId,
+        name: input.name,
+        targetAmount: input.targetAmount,
+        targetDate: input.targetDate ? parseDate(input.targetDate) : null,
+        description: input.description,
+      },
+    })
   })
   return toGoalDto(goal, new Decimal(0))
 }

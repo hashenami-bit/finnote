@@ -39,6 +39,27 @@ export async function assertStorageRoom(db: Prisma.TransactionClient): Promise<v
   }
 }
 
+/** Per-user limits for the other tables (D-19), so one user cannot use up DB_ROW_LIMIT alone. */
+export const USER_CAPS = { transfers: 10_000, categories: 200, goals: 100, budgets: 1_000 } as const
+
+/**
+ * Takes a per-user lock for one kind of record, then refuses with 422 if the user already has
+ * `USER_CAPS[kind]` of them and 503 if the whole database is full. Call it inside the same
+ * `prisma.$transaction` as the insert, so parallel requests cannot pass the limit together.
+ */
+export async function assertUserCap(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  kind: keyof typeof USER_CAPS,
+  count: () => Promise<number>,
+): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${kind + ':' + userId}))`
+  if ((await count()) >= USER_CAPS[kind]) {
+    throw new HttpError(422, 'LIMIT_REACHED', `You can have at most ${USER_CAPS[kind]} ${kind}`)
+  }
+  await assertStorageRoom(tx)
+}
+
 /**
  * Locks this user's transaction count for the rest of the database transaction and returns
  * how many more rows fit. Every code path that inserts transactions calls this first, inside

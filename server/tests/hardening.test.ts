@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { env } from '../src/config/env.js'
 import { withExportSlot } from '../src/services/transactions-csv.service.js'
 import { MAX_CONTRIBUTIONS } from '../src/services/goals.service.js'
-import { MAX_TRANSACTIONS } from '../src/services/transactions.service.js'
+import { MAX_TRANSACTIONS, USER_CAPS } from '../src/services/transactions.service.js'
 import { API, makeAccount, newAgent, newUser, prisma, resetDb } from './helpers.js'
 
 beforeAll(resetDb)
@@ -268,5 +268,37 @@ describe('transaction limit per user (D-19)', () => {
       .send({ amount: '1', contributionDate: '2026-01-02' })
     expect(res.status).toBe(422)
     expect(res.body.error.code).toBe('LIMIT_REACHED')
+  })
+
+  it('caps transfers, categories and goals per user', async () => {
+    const { agent, id } = await newUser('caps')
+    const a = await makeAccount(agent, 'A', '100')
+    const b = await makeAccount(agent, 'B')
+    await prisma.transfer.createMany({
+      data: Array.from({ length: USER_CAPS.transfers }, () => ({
+        userId: id,
+        sourceAccountId: a.id,
+        destinationAccountId: b.id,
+        amount: '0.01',
+        transferDate: new Date('2026-01-01T00:00:00Z'),
+      })),
+    })
+    const transfer = await agent
+      .post(`${API}/transfers`)
+      .send({ sourceAccountId: b.id, destinationAccountId: a.id, amount: '1', transferDate: '2026-12-01' })
+    expect(transfer.status).toBe(422)
+    expect(transfer.body.error.code).toBe('LIMIT_REACHED')
+
+    await prisma.category.createMany({
+      data: Array.from({ length: USER_CAPS.categories }, (_, i) => ({ userId: id, name: `Cat ${i}`, type: 'EXPENSE' as const })),
+    })
+    const category = await agent.post(`${API}/categories`).send({ name: 'One more', type: 'EXPENSE' })
+    expect(category.status).toBe(422)
+
+    await prisma.savingsGoal.createMany({
+      data: Array.from({ length: USER_CAPS.goals }, (_, i) => ({ userId: id, name: `Goal ${i}`, targetAmount: '10.00' })),
+    })
+    const goal = await agent.post(`${API}/goals`).send({ name: 'One more', targetAmount: '10' })
+    expect(goal.status).toBe(422)
   })
 })

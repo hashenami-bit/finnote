@@ -6,7 +6,7 @@ import { Decimal, money, percent } from '../lib/money.js'
 import { prisma } from '../lib/prisma.js'
 import { HttpError, conflict, notFound } from '../utils/http-error.js'
 import { requireVisibleCategory } from './visibility.service.js'
-import { assertStorageRoom } from './transactions.service.js'
+import { assertUserCap } from './transactions.service.js'
 
 type CreateInput = z.output<typeof createBudgetSchema>
 
@@ -69,9 +69,11 @@ export async function createBudget(userId: string, input: CreateInput) {
   const month = parseMonth(input.month)
   const existing = await prisma.budget.findFirst({ where: { userId, categoryId: category.id, month } })
   if (existing) throw conflict('You already have a budget for this category and month')
-  await assertStorageRoom(prisma)
-  const created = await prisma.budget.create({
-    data: { userId, categoryId: category.id, month, limitAmount: input.limitAmount },
+  const created = await prisma.$transaction(async (tx) => {
+    await assertUserCap(tx, userId, 'budgets', () => tx.budget.count({ where: { userId } }))
+    return tx.budget.create({
+      data: { userId, categoryId: category.id, month, limitAmount: input.limitAmount },
+    })
   })
   return getBudget(userId, created.id)
 }

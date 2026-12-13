@@ -10,6 +10,20 @@ const envSchema = z.object({
   CLIENT_ORIGIN: z.string().optional().default(''),
   /** Session lifetime in days (rolling). */
   SESSION_DAYS: z.coerce.number().int().min(1).max(30).default(7),
+  /**
+   * How many proxies sit in front of the app in production (D-20). Express takes the visitor's IP
+   * from X-Forwarded-For this many hops from the right. Too low: many visitors share one IP in the
+   * rate limits. Too high: visitors can fake their IP. Measure it with LOG_CLIENT_IP first.
+   */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+  /** "1" = log req.ip and X-Forwarded-For on GET /api/v1/health (to measure TRUST_PROXY_HOPS). Turn off after. */
+  LOG_CLIENT_IP: z.enum(['0', '1']).default('0'),
+  /**
+   * New records are refused once all tables together hold this many live rows (D-19). 0 = no check.
+   * About 1 KB per row with indexes, so 300,000 rows stays well under Neon free's 512 MB.
+   * A row count (not the file size) frees room as soon as abuse accounts are deleted.
+   */
+  DB_ROW_LIMIT: z.coerce.number().int().min(0).default(300_000),
 })
 
 const parsed = envSchema.safeParse(process.env)

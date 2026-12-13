@@ -5,7 +5,7 @@ import compression from 'compression'
 import cookieParser from 'cookie-parser'
 import express from 'express'
 import helmet from 'helmet'
-import { isProduction } from './config/env.js'
+import { env, isProduction } from './config/env.js'
 import { corsAllowList } from './middleware/cors.js'
 import { csrfProtection } from './middleware/csrf.js'
 import { errorHandler } from './middleware/error-handler.js'
@@ -17,8 +17,9 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 export function createApp() {
   const app = express()
 
-  // The hosting platform's proxy terminates HTTPS; trust its X-Forwarded-* headers (one hop).
-  if (isProduction) app.set('trust proxy', 1)
+  // The hosting platform's proxies terminate HTTPS; trust their X-Forwarded-* headers.
+  // The hop count is a setting (TRUST_PROXY_HOPS, default 1) because only the live site shows it (D-20).
+  if (isProduction) app.set('trust proxy', env.TRUST_PROXY_HOPS)
   app.disable('x-powered-by')
 
   // Security headers: CSP, HSTS, X-Content-Type-Options, frame blocking, referrer policy...

@@ -2,6 +2,7 @@ import type { TransactionType } from '@finnote/shared'
 import { prisma } from '../lib/prisma.js'
 import { HttpError, conflict, notFound } from '../utils/http-error.js'
 import { toCategoryDto } from './serializers.js'
+import { assertStorageRoom } from './transactions.service.js'
 
 /** Built-in categories (userId null) plus the user's own, optionally for one type. */
 export async function listCategories(userId: string, type?: TransactionType) {
@@ -22,6 +23,7 @@ export async function createCategory(userId: string, input: { name: string; type
     },
   })
   if (duplicate) throw conflict('A category with this name already exists')
+  await assertStorageRoom(prisma)
   const created = await prisma.category.create({ data: { userId, name: input.name, type: input.type } })
   return toCategoryDto(created)
 }

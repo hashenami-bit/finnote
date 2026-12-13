@@ -10,6 +10,7 @@ import { addDays, addMonths, formatDate, parseDate, todayIso } from '../lib/date
 import { prisma } from '../lib/prisma.js'
 import { HttpError, notFound } from '../utils/http-error.js'
 import { recurringInclude, toRecurringDto } from './serializers.js'
+import { assertStorageRoom, lockTransactionRoom, transactionLimitReached } from './transactions.service.js'
 import { requireCategoryOfType, requireOwnAccount } from './visibility.service.js'
 
 type CreateInput = z.output<typeof createRecurringSchema>
@@ -141,12 +142,21 @@ export async function runRecurring(userId: string): Promise<RunRecurringResult> 
   const today = parseDate(todayIso())
 
   return prisma.$transaction(async (tx) => {
+    // Per-user transaction limit (D-19): post only what fits, leave the rest due.
+    // The lock comes BEFORE reading the rules, so a second run at the same moment waits and
+    // then sees the dates the first run already moved forward (never an old copy).
+    let room = await lockTransactionRoom(tx, userId)
     const rules = await tx.recurringTransaction.findMany({
       where: { userId, isActive: true, nextExecutionDate: { lte: today } },
+      orderBy: [{ nextExecutionDate: 'asc' }, { createdAt: 'asc' }], // oldest due first when room is short
     })
     let created = 0
+    let storageChecked = false
 
     for (const rule of rules) {
+      // With room left, collect at most that many dates. With no room, still walk the dates
+      // so an ended rule (nothing due) moves on and the run answers {created: 0} as before.
+      const cap = room > 0 ? Math.min(MAX_PER_RULE, room) : MAX_PER_RULE
       const dueDates: Date[] = []
       let n = 0
       let date = occurrence(rule.startDate, rule.frequency, n)
@@ -154,14 +164,25 @@ export async function runRecurring(userId: string): Promise<RunRecurringResult> 
       while (
         date <= today &&
         (!rule.endDate || date <= rule.endDate) &&
-        dueDates.length < MAX_PER_RULE
+        dueDates.length < cap
       ) {
         if (date >= rule.nextExecutionDate) dueDates.push(date)
         n++
         date = occurrence(rule.startDate, rule.frequency, n)
       }
 
+      if (dueDates.length > 0 && room <= 0) {
+        // Nothing posted at all: tell the user why. Otherwise keep what was posted;
+        // this rule and the ones after it stay due.
+        if (created === 0) throw transactionLimitReached()
+        break
+      }
+
       if (dueDates.length > 0) {
+        if (!storageChecked) {
+          await assertStorageRoom(tx) // only when something will be inserted
+          storageChecked = true
+        }
         const result = await tx.transaction.createMany({
           skipDuplicates: true,
           data: dueDates.map((d) => ({
@@ -177,6 +198,7 @@ export async function runRecurring(userId: string): Promise<RunRecurringResult> 
           })),
         })
         created += result.count
+        room -= result.count
       }
       // `date` is now the first occurrence that was NOT created: that is the next one due.
       await tx.recurringTransaction.update({

@@ -7,15 +7,54 @@ import type {
   updateTransactionSchema,
 } from '@finnote/shared'
 import { Prisma } from '../generated/prisma/client.js'
+import { env } from '../config/env.js'
 import { parseDate } from '../lib/dates.js'
 import { prisma } from '../lib/prisma.js'
-import { notFound } from '../utils/http-error.js'
+import { HttpError, notFound } from '../utils/http-error.js'
 import { toTransactionDto, transactionInclude } from './serializers.js'
 import { requireCategoryOfType, requireOwnAccount } from './visibility.service.js'
 
 type CreateInput = z.output<typeof createTransactionSchema>
 type UpdateInput = z.output<typeof updateTransactionSchema>
 export type TransactionFilters = z.output<typeof listTransactionsQuerySchema>
+
+/**
+ * Per-user limit (D-19): one account cannot fill the shared free database.
+ * About 7 years of daily use; the same idea as the 50-accounts and 50-rules caps.
+ */
+export const MAX_TRANSACTIONS = 10_000
+
+/**
+ * Refuses new rows when all tables together are close to what the hosting plan can hold
+ * (DB_ROW_LIMIT), so many accounts together cannot fill the database (D-19). It reads
+ * Postgres's own live-row statistics (cheap, updated within about a second). Call it only when
+ * something is about to be inserted: reads, logins and empty runs keep working.
+ */
+export async function assertStorageRoom(db: Prisma.TransactionClient): Promise<void> {
+  if (env.DB_ROW_LIMIT <= 0) return
+  const [row] = await db.$queryRaw<{ rows: bigint | null }[]>`
+    SELECT SUM(n_live_tup)::bigint AS rows FROM pg_stat_user_tables WHERE schemaname = 'public'`
+  if (row?.rows != null && Number(row.rows) >= env.DB_ROW_LIMIT) {
+    throw new HttpError(503, 'STORAGE_FULL', 'The app is out of storage space. Please try again later')
+  }
+}
+
+/**
+ * Locks this user's transaction count for the rest of the database transaction and returns
+ * how many more rows fit. Every code path that inserts transactions calls this first, inside
+ * the same `prisma.$transaction`, so parallel requests cannot pass the cap together.
+ */
+export async function lockTransactionRoom(tx: Prisma.TransactionClient, userId: string): Promise<number> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'transactions:' + userId}))`
+  const count = await tx.transaction.count({ where: { userId } })
+  return MAX_TRANSACTIONS - count
+}
+
+/** The 422 answer when a user is at the per-user limit. `room` = how many more rows fit. */
+export function transactionLimitReached(room = 0) {
+  const left = room > 0 ? ` Only ${room} more can be added.` : ''
+  return new HttpError(422, 'LIMIT_REACHED', `You can have at most ${MAX_TRANSACTIONS} transactions.${left}`)
+}
 
 /** Builds the WHERE clause. Always starts with the owner, so other users' rows are never matched. */
 export function buildWhere(userId: string, q: TransactionFilters): Prisma.TransactionWhereInput {
@@ -83,18 +122,22 @@ export async function getTransaction(userId: string, id: string) {
 export async function createTransaction(userId: string, input: CreateInput) {
   await requireOwnAccount(userId, input.accountId)
   if (input.categoryId) await requireCategoryOfType(userId, input.categoryId, input.type)
-  const created = await prisma.transaction.create({
-    data: {
-      userId,
-      accountId: input.accountId,
-      categoryId: input.categoryId,
-      title: input.title,
-      amount: input.amount,
-      type: input.type,
-      description: input.description,
-      transactionDate: parseDate(input.transactionDate),
-    },
-    include: transactionInclude,
+  const created = await prisma.$transaction(async (tx) => {
+    if ((await lockTransactionRoom(tx, userId)) < 1) throw transactionLimitReached()
+    await assertStorageRoom(tx)
+    return tx.transaction.create({
+      data: {
+        userId,
+        accountId: input.accountId,
+        categoryId: input.categoryId,
+        title: input.title,
+        amount: input.amount,
+        type: input.type,
+        description: input.description,
+        transactionDate: parseDate(input.transactionDate),
+      },
+      include: transactionInclude,
+    })
   })
   return toTransactionDto(created)
 }

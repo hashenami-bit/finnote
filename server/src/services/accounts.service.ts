@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma.js'
 import { HttpError, conflict, notFound } from '../utils/http-error.js'
 import { getBalances } from './balance.service.js'
 import { toAccountDto } from './serializers.js'
+import { assertStorageRoom } from './transactions.service.js'
 
 type CreateInput = z.output<typeof createAccountSchema>
 type UpdateInput = z.output<typeof updateAccountSchema>
@@ -49,6 +50,7 @@ export async function createAccount(userId: string, input: CreateInput) {
     if ((await tx.account.count({ where: { userId } })) >= MAX_ACCOUNTS) {
       throw new HttpError(422, 'LIMIT_REACHED', `You can have at most ${MAX_ACCOUNTS} accounts`)
     }
+    await assertStorageRoom(tx)
     return tx.account.create({
       data: { userId, name: input.name, type: input.type, openingBalance: input.openingBalance },
     })

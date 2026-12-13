@@ -7,6 +7,7 @@ import { prisma } from '../lib/prisma.js'
 import { HttpError, notFound } from '../utils/http-error.js'
 import { getBalance } from './balance.service.js'
 import { toTransferDto, transferInclude } from './serializers.js'
+import { assertStorageRoom } from './transactions.service.js'
 
 type CreateInput = z.output<typeof createTransferSchema>
 type ListQuery = z.output<typeof listTransfersQuerySchema>
@@ -76,6 +77,7 @@ export async function createTransfer(userId: string, input: CreateInput): Promis
       )
     }
 
+    await assertStorageRoom(tx)
     return tx.transfer.create({
       data: {
         userId,

@@ -4,20 +4,55 @@ import { parseCsv, toCsv, unguardFormula } from '../lib/csv.js'
 import { formatDate, parseDate } from '../lib/dates.js'
 import { money } from '../lib/money.js'
 import { prisma } from '../lib/prisma.js'
-import { badRequest } from '../utils/http-error.js'
-import { buildOrderBy, buildWhere, type TransactionFilters } from './transactions.service.js'
+import { HttpError, badRequest } from '../utils/http-error.js'
+import {
+  MAX_TRANSACTIONS,
+  buildOrderBy,
+  assertStorageRoom,
+  buildWhere,
+  lockTransactionRoom,
+  transactionLimitReached,
+  type TransactionFilters,
+} from './transactions.service.js'
 
 export const CSV_HEADER = ['date', 'title', 'amount', 'type', 'account', 'category', 'description']
 export const MAX_IMPORT_ROWS = 1000
 const MAX_BLANK_LINES = 100
+
+/** One export holds every row in memory, so a file is capped (equal to the per-user limit). */
+export const MAX_EXPORT_ROWS = MAX_TRANSACTIONS
+/** Exports running at once: one per user, a few in total, so parallel downloads cannot use up memory. */
+const MAX_EXPORTS_TOTAL = 4
+const exportsRunning = new Set<string>()
+
+/** Runs `work` only if this user has no export running and the server is not busy with others. */
+export async function withExportSlot<T>(userId: string, work: () => Promise<T>): Promise<T> {
+  if (exportsRunning.has(userId) || exportsRunning.size >= MAX_EXPORTS_TOTAL) {
+    throw new HttpError(429, 'RATE_LIMITED', 'Another export is still running. Please try again in a moment')
+  }
+  exportsRunning.add(userId)
+  try {
+    return await work()
+  } finally {
+    exportsRunning.delete(userId)
+  }
+}
 
 /** All transactions that match the filters (no pagination) as CSV text. */
 export async function exportTransactionsCsv(userId: string, filters: TransactionFilters): Promise<string> {
   const rows = await prisma.transaction.findMany({
     where: buildWhere(userId, filters),
     orderBy: buildOrderBy(filters),
+    take: MAX_EXPORT_ROWS + 1, // one extra row tells us the result is too big
     include: { account: { select: { name: true } }, category: { select: { name: true } } },
   })
+  if (rows.length > MAX_EXPORT_ROWS) {
+    throw new HttpError(
+      422,
+      'EXPORT_TOO_LARGE',
+      `More than ${MAX_EXPORT_ROWS} transactions match. Narrow the filters (dates, account or type) and try again`,
+    )
+  }
   return toCsv([
     CSV_HEADER,
     ...rows.map((t) => [
@@ -89,12 +124,14 @@ export async function importTransactionsCsv(userId: string, text: unknown): Prom
     else valid.push({ row, data: result })
   }
 
-  // Existing transactions in the same date window, to detect duplicates.
+  // Existing transactions on the file's dates, to detect duplicates. Only the exact dates are
+  // read (not the whole window between the first and last date), so a file dated 1900 and
+  // 2100 cannot pull every row into memory.
   const seen = new Set<string>()
   if (valid.length > 0) {
-    const dates = valid.map((v) => v.data.date).sort()
+    const dates = [...new Set(valid.map((v) => v.data.date))].map(parseDate)
     const existing = await prisma.transaction.findMany({
-      where: { userId, transactionDate: { gte: parseDate(dates[0]!), lte: parseDate(dates[dates.length - 1]!) } },
+      where: { userId, transactionDate: { in: dates } },
       select: { accountId: true, transactionDate: true, title: true, amount: true, type: true },
     })
     for (const t of existing) {
@@ -117,6 +154,10 @@ export async function importTransactionsCsv(userId: string, text: unknown): Prom
 
   if (toInsert.length > 0) {
     await prisma.$transaction(async (tx) => {
+      // All or nothing, like the rest of the import: a file that does not fit is refused whole.
+      const room = await lockTransactionRoom(tx, userId)
+      if (toInsert.length > room) throw transactionLimitReached(room)
+      await assertStorageRoom(tx)
       await tx.transaction.createMany({
         data: toInsert.map((d) => ({
           userId,

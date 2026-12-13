@@ -34,7 +34,8 @@ export async function remove(req: Request, res: Response) {
 /** Same filters as the list, but no pagination: everything that matches is downloaded. */
 export async function exportCsv(req: Request, res: Response) {
   const filters = parse(listTransactionsQuerySchema, req.query)
-  const body = await csv.exportTransactionsCsv(currentUser(req).id, filters)
+  const userId = currentUser(req).id
+  const body = await csv.withExportSlot(userId, () => csv.exportTransactionsCsv(userId, filters))
   res.set('Content-Type', 'text/csv; charset=utf-8')
   res.set('Content-Disposition', `attachment; filename="finnote-transactions-${todayIso()}.csv"`)
   res.send(body)

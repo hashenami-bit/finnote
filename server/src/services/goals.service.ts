@@ -6,6 +6,7 @@ import { Decimal } from '../lib/money.js'
 import { prisma } from '../lib/prisma.js'
 import { HttpError, notFound } from '../utils/http-error.js'
 import { toGoalDto } from './serializers.js'
+import { assertStorageRoom } from './transactions.service.js'
 
 type CreateInput = z.output<typeof createGoalSchema>
 type UpdateInput = z.output<typeof updateGoalSchema>
@@ -36,6 +37,7 @@ export async function getGoal(userId: string, id: string) {
 }
 
 export async function createGoal(userId: string, input: CreateInput) {
+  await assertStorageRoom(prisma)
   const goal = await prisma.savingsGoal.create({
     data: {
       userId,
@@ -104,12 +106,20 @@ export async function deleteGoal(userId: string, id: string) {
   await prisma.savingsGoal.delete({ where: { id } }) // contributions are deleted by the database (cascade)
 }
 
+/** Per-goal limit; the goal row is locked (FOR UPDATE) while counting, so parallel adds cannot pass it. */
+export const MAX_CONTRIBUTIONS = 1000
+
 export async function addContribution(userId: string, goalId: string, input: ContributionInput) {
   await prisma.$transaction(async (tx) => {
     const goal = await lockOwnGoal(tx, userId, goalId)
     if (goal.status === 'ARCHIVED') {
       throw new HttpError(422, 'GOAL_ARCHIVED', 'This goal is archived. Re-activate it to add money')
     }
+    // The goal page lists every contribution, so their number is capped (D-19).
+    if ((await tx.savingsContribution.count({ where: { goalId } })) >= MAX_CONTRIBUTIONS) {
+      throw new HttpError(422, 'LIMIT_REACHED', `A goal can have at most ${MAX_CONTRIBUTIONS} contributions`)
+    }
+    await assertStorageRoom(tx)
     await tx.savingsContribution.create({
       data: {
         goalId,
